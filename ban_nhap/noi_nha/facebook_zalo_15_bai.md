@@ -3,9 +3,9 @@
 - **Khung giờ đăng cố định hàng ngày:** `08:00 – 09:00 sáng`
 - **Kênh Facebook chính thức:**
   1. https://www.facebook.com/professional_dashboard
-  2. https://www.facebook.com/profile.php?id=61584067525360
-  3. https://www.facebook.com/profile.php?id=61594599253941
-  4. https://www.facebook.com/profile_status
+  2. https://www.facebook.com/profile.php?id=61584067525360 (Trịnh Công Vương)
+  3. https://www.facebook.com/profile.php?id=61594599253941 (Chia sẻ kiến thức Cuộc sống)
+  4. https://www.facebook.com/profile.php?id=61573412887310 (Nha sĩ Vương - Chia sẻ sức khỏe răng miệng)
 
 | Ngày dự kiến | Mã bài | Tiêu đề | Ảnh minh họa |
 | :--- | :--- | :--- | :--- |

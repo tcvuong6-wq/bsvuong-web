@@ -28,7 +28,7 @@
 - **Khung giờ đăng bài cố định hàng ngày:** Từ **8:00 – 9:00 sáng** hàng ngày (theo yêu cầu của Bác Vương ngày 22/11/2026).
 - Khi Bác Vương yêu cầu đăng bài lên các trang Facebook (hoặc sau khi hoàn tất xuất bản bài mới nếu có chỉ định đăng Facebook), tự động sử dụng các đường dẫn đã lưu dưới đây mà không cần hỏi lại:
   1. Bảng điều khiển chuyên nghiệp / Trang chính: `https://www.facebook.com/professional_dashboard`
-  2. Trang Facebook 1: `https://www.facebook.com/profile.php?id=61584067525360`
-  3. Trang Facebook 2: `https://www.facebook.com/profile.php?id=61594599253941`
-  4. Tài khoản Facebook cá nhân / Trạng thái trang: `https://www.facebook.com/profile_status`
+  2. Trang cá nhân / Kênh 1 (*Trịnh Công Vương*): `https://www.facebook.com/profile.php?id=61584067525360`
+  3. Trang Facebook / Kênh 2 (*Chia sẻ kiến thức Cuộc sống*): `https://www.facebook.com/profile.php?id=61594599253941`
+  4. Trang Facebook / Kênh 3 (*Nha sĩ Vương - Chia sẻ sức khỏe răng miệng*): `https://www.facebook.com/profile.php?id=61573412887310`
 - Nội dung đăng kèm ảnh minh họa gốc trong `D:\bsvuong-web\` và đường dẫn bài viết `https://tcvuong6-wq.github.io/bsvuong-web/`.
