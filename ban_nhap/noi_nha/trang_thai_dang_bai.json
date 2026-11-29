@@ -1,6 +1,6 @@
 {
   "chuoi_bai": "noi_nha_15_bai",
-  "thu_tu_tiep_theo": "NT-04",
+  "thu_tu_tiep_theo": "NT-05",
   "da_dang": [
     {
       "ma_bai": "NT-01",
@@ -31,7 +31,18 @@
         "facebook_61584067525360",
         "facebook_61594599253941"
       ]
+    },
+    {
+      "ma_bai": "NT-04",
+      "tieu_de": "NT-04: Chẩn đoán bệnh lý quanh chóp: Phân loại, gõ, sờ, hình ảnh và đánh giá tổn thương",
+      "ngay_dang": "2026-11-29T09:36:00+07:00",
+      "kenh": [
+        "website",
+        "facebook_61584067525360",
+        "facebook_61594599253941"
+      ],
+      "ghi_chu": "Kênh profile_status là trang trạng thái tài khoản không có khung tạo bài viết; phát hiện thêm Page 'Nha sĩ Vương - Chia sẻ sức khỏe răng miệng' (id=61573412887310)."
     }
   ],
-  "cap_nhat_lan_cuoi": "2026-11-28T12:13:01+07:00"
+  "cap_nhat_lan_cuoi": "2026-11-29T09:36:00+07:00"
 }
