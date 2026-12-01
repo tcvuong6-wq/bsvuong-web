@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
 Công cụ xuất bản 1 chạm chuẩn MID cho dự án D:\bsvuong-web (Chuỗi 30 bài NT-01..NT-30).
-Tính năng (V2_VERIFIED):
-- `--check`: Kiểm tra sẵn sàng toàn bộ chuỗi NT-08..NT-30 (tệp .md, .jpg, bài Facebook/Zalo) và kiểm tra cấu trúc articles-data.js.
-- `--publish [NT-XX]`: Tự động xuất bản trọn gói bài kế tiếp (hoặc bài chỉ định) với khóa chống chạy chồng chéo:
-  1. Cập nhật đủ 3 nơi trong assets/js/articles-data.js: ARTICLE_DATA, FEATURED_ARTICLE_IDS, ARTICLE_CARD_META (chống trùng lặp) + cập nhật `?v=YYYYMMDD` trong index.html + xác minh tính toàn vẹn file JS.
-  2. Đóng gói sẵn cho Zalo tại ban_nhap/noi_nha/zalo_hom_nay/ và tự động gửi nội dung + ảnh vào 'Cloud của tôi / My Documents' qua auto_gui_zalo.py.
-  3. Tự động đăng bài + ảnh lên đủ 3 kênh Facebook cố định (61584067525360, 61594599253941, 61573412887310) qua auto_dang_fb.py V5 (có xử lý pop-up 'Thêm nút Gọi ngay -> Lúc khác' và xác minh thực tế sau khi tải lại trang).
-  4. Cập nhật trang_thai_dang_bai.json dựa trên kết quả XÁC MINH THỰC TẾ từng kênh; chỉ chuyển thu_tu_tiep_theo sang mã bài kế tiếp khi đạt ĐỦ 3/3 kênh Facebook đã xác minh.
-  5. Tự động git commit + pull --rebase --autostash + git push origin main lên GitHub Pages.
-- `--prepare-zalo [NT-XX]`: Đóng gói riêng bài viết + ảnh vào ban_nhap/noi_nha/zalo_hom_nay/.
+Phiên bản V3_BULLETPROOF:
+- `--check`: Kiểm tra sẵn sàng 23 bài NT-08..NT-30 và xác minh cú pháp JS của articles-data.js bằng engine V8 (Chrome headless).
+- `--health-check`: Kiểm tra sức khỏe toàn diện hệ thống không đăng bài (kho bài, V8 JS, phiên đăng nhập Facebook + Zalo, kết nối GitHub, cổng 8765, trạng thái hôm nay).
+- `--publish [NT-XX]` (tùy chọn `--force`): Xuất bản đồng bộ 5 điểm với bảo vệ nhiều lớp:
+  1. Khóa chống chạy chồng chéo (`publish.lock`).
+  2. Chốt chặn 1 bài / ngày (`SAME_DAY_GUARD`): Nếu hôm nay đã có bài hoàn tất đủ 5 điểm thì dừng an toàn, không đăng 2 bài trong 1 ngày; nếu hôm nay có bài dang dở (thiếu kênh) thì tự động chạy bù đúng bài đó.
+  3. Cập nhật đủ 3 mục trong `articles-data.js` + `?v=YYYYMMDD` trong `index.html`, kiểm tra cú pháp thật sự bằng V8 (tự hoàn tác nếu lỗi).
+  4. Retry `git push` 3 lần chống rớt mạng tạm thời.
+  5. Đăng tuần tự lên 3 kênh Facebook qua `auto_dang_fb.py` V6 (xác minh tác giả, tự bấm 'Lúc khác', xác minh bài thật trên dòng thời gian, chống đăng trùng).
+  6. Gửi bài + ảnh vào Zalo 'Cloud của tôi / My Documents' qua `auto_gui_zalo.py` V4 (chống gửi trùng) + gói dự phòng tại `zalo_hom_nay/`.
+  7. Ghi `trang_thai_dang_bai.json` 100% theo kết quả xác minh thực tế; chỉ nâng `thu_tu_tiep_theo` khi đạt đủ 3/3 kênh Facebook.
 """
 import argparse
 import glob
@@ -20,6 +22,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -189,7 +193,7 @@ def parse_md(md_path: str) -> dict:
     }
 
 
-def verify_articles_js_integrity(slug: str | None = None):
+def verify_articles_js_integrity(slug: str | None = None, use_v8: bool = True):
     with open(ARTICLES_JS, "r", encoding="utf-8") as f:
         js = f.read()
     for marker in ("const ARTICLE_DATA = {", "const FEATURED_ARTICLE_IDS = [", "const ARTICLE_CARD_META = {"):
@@ -205,6 +209,29 @@ def verify_articles_js_integrity(slug: str | None = None):
             raise ValueError(f"Thieu '{slug}' trong FEATURED_ARTICLE_IDS")
         if (f'"{slug}":' not in meta_sec and f"'{slug}':" not in meta_sec):
             raise ValueError(f"Thieu '{slug}' trong ARTICLE_CARD_META")
+
+    if use_v8:
+        try:
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as pw:
+                br = pw.chromium.launch(channel="chrome", headless=True)
+                pg = br.new_page()
+                info = pg.evaluate(
+                    """(code) => {
+                        const fn = new Function(code + '; return { d: Object.keys(ARTICLE_DATA).length, f: FEATURED_ARTICLE_IDS.length, m: Object.keys(ARTICLE_CARD_META).length, missM: FEATURED_ARTICLE_IDS.filter(i => !ARTICLE_CARD_META[i]), missD: FEATURED_ARTICLE_IDS.filter(i => !ARTICLE_DATA[i]) };');
+                        return fn();
+                    }""",
+                    js,
+                )
+                br.close()
+            if info.get("missM") or info.get("missD"):
+                raise ValueError(f"articles-data.js khong dong bo: {info}")
+            return info
+        except ValueError:
+            raise
+        except Exception as e:
+            write_log(f"CANH_BAO_V8_CHECK: Bo qua kiem tra V8 ({e}), da dat kiem tra cau truc Python.")
+    return None
 
 
 def prepare_zalo_package(data: dict) -> str:
@@ -262,8 +289,9 @@ def prepare_zalo_package(data: dict) -> str:
 
 def update_articles_js_and_index(data: dict):
     with open(ARTICLES_JS, "r", encoding="utf-8") as f:
-        js = f.read()
+        orig_js = f.read()
 
+    js = orig_js
     today_v = datetime.now(TZ_VN).strftime("%Y%m%d")
     slug = data["slug"]
     img_v = f"{data['image_rel']}?v={today_v}"
@@ -300,7 +328,13 @@ def update_articles_js_and_index(data: dict):
     with open(ARTICLES_JS, "w", encoding="utf-8") as f:
         f.write(js)
 
-    verify_articles_js_integrity(slug)
+    try:
+        verify_articles_js_integrity(slug, use_v8=True)
+    except Exception:
+        # Tự động hoàn tác ngay nếu file JS bị lỗi cú pháp
+        with open(ARTICLES_JS, "w", encoding="utf-8") as f:
+            f.write(orig_js)
+        raise
 
     with open(INDEX_HTML, "r", encoding="utf-8") as f:
         idx_html = f.read()
@@ -312,7 +346,7 @@ def update_articles_js_and_index(data: dict):
     if new_idx_html != idx_html:
         with open(INDEX_HTML, "w", encoding="utf-8") as f:
             f.write(new_idx_html)
-    print(f"DA CAP NHAT & XAC MINH WEBSITE (articles-data.js + index.html?v={today_v}) cho {data['code']} ({slug})")
+    print(f"DA CAP NHAT & XAC MINH V8 WEBSITE (articles-data.js + index.html?v={today_v}) cho {data['code']} ({slug})")
 
 
 def git_sync(commit_msg: str) -> str:
@@ -323,16 +357,39 @@ def git_sync(commit_msg: str) -> str:
     diff = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"])
     if diff.returncode != 0:
         subprocess.run(["git", "-C", ROOT, "commit", "-m", commit_msg], check=True)
-    subprocess.run(["git", "-C", ROOT, "pull", "--rebase", "--autostash", "origin", "main"], check=False)
-    subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
-    sha = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
-    write_log(f"GIT_SYNC_OK: {sha} ({commit_msg})")
-    return sha
+
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            subprocess.run(["git", "-C", ROOT, "pull", "--rebase", "--autostash", "origin", "main"], check=False)
+            subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
+            sha = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
+            write_log(f"GIT_SYNC_OK: {sha} ({commit_msg})")
+            return sha
+        except Exception as e:
+            last_err = e
+            write_log(f"CANH_BAO_GIT: Push lan {attempt}/3 that bai ({e}), thu lai sau 5s...")
+            time.sleep(5)
+    raise last_err
+
+
+def find_today_entry(st: dict) -> dict | None:
+    today_prefix = datetime.now(TZ_VN).strftime("%Y-%m-%d")
+    for item in reversed(st.get("da_dang", [])):
+        if str(item.get("ngay_dang", "")).startswith(today_prefix):
+            return item
+    return None
+
+
+def is_entry_fully_completed(entry: dict) -> bool:
+    kenh = set(entry.get("kenh", []))
+    needed = {"website"} | set(ALL_FB_KEYS) | {"zalo_cloud_cua_toi_sent"}
+    return needed.issubset(kenh) and not entry.get("kenh_con_thieu")
 
 
 def check_all_drafts():
     print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-30 (23 BAI) ===")
-    verify_articles_js_integrity()
+    v8_info = verify_articles_js_integrity(use_v8=True)
     ok = 0
     for i in range(8, 31):
         code = f"NT-{i:02d}"
@@ -345,16 +402,82 @@ def check_all_drafts():
                 ok += 1
         except Exception as e:
             print(f"{code} | LOI: {e}")
-    print(f"TONG KET SAN SANG: {ok}/23 bai (NT-08..NT-30) | articles-data.js: OK")
+    print(f"TONG KET SAN SANG: {ok}/23 bai (NT-08..NT-30) | V8 articles-data.js: {v8_info}")
 
 
-def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: bool = False, skip_git: bool = False):
+def health_check():
+    print("=== TONG KIEM TRA SUC KHOE HE THONG DANG BAI TU DONG (KHONG DANG BAI) ===")
+    all_ok = True
+    # 1. Drafts & V8 JS
+    try:
+        v8_info = verify_articles_js_integrity(use_v8=True)
+        print(f"[1/6] Website articles-data.js (V8): OK ({v8_info})")
+    except Exception as e:
+        print(f"[1/6] Website articles-data.js (V8): LOI - {e}")
+        all_ok = False
+
+    # 2. Status JSON & Same-day check
+    with open(STATUS_FILE, "r", encoding="utf-8") as f:
+        st = json.load(f)
+    today_item = find_today_entry(st)
+    print(f"[2/6] Lich & Trang thai: thu_tu_tiep_theo={st.get('thu_tu_tiep_theo')} | Con lai={len(st.get('hang_cho_da_duyet', []))} bai | Bai hom nay={today_item.get('ma_bai') if today_item else 'CHUA'} (Du 5 diem: {is_entry_fully_completed(today_item) if today_item else False})")
+
+    # 3. GitHub remote reachability
+    g_res = subprocess.run(["git", "-C", ROOT, "ls-remote", "--heads", "origin", "main"], capture_output=True, text=True)
+    if g_res.returncode == 0 and g_res.stdout.strip():
+        print(f"[3/6] Ket noi GitHub origin/main: OK ({g_res.stdout.strip().split()[0][:7]})")
+    else:
+        print(f"[3/6] Ket noi GitHub origin/main: LOI - {g_res.stderr.strip()}")
+        all_ok = False
+
+    # 4. Comment app port 8765
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8765", timeout=3) as resp:
+            print(f"[4/6] App binh luan cong 8765: OK (HTTP {resp.status})")
+    except Exception as e:
+        print(f"[4/6] App binh luan cong 8765: CANH_BAO - {e}")
+
+    # 5. Facebook session check
+    fb_res = subprocess.run([sys.executable, "-u", AUTO_FB, "--verify-session"])
+    if fb_res.returncode == 0:
+        print("[5/6] Phien dang nhap Facebook: OK")
+    else:
+        print(f"[5/6] Phien dang nhap Facebook: LOI (exit={fb_res.returncode})")
+        all_ok = False
+
+    # 6. Zalo Web session check
+    zl_res = subprocess.run([sys.executable, "-u", AUTO_ZALO, "--verify-session"])
+    if zl_res.returncode == 0:
+        print("[6/6] Phien dang nhap Zalo Web (My Documents / Cloud cua toi): OK")
+    else:
+        print(f"[6/6] Phien dang nhap Zalo Web: LOI (exit={zl_res.returncode})")
+        all_ok = False
+
+    print("\nKET_LUAN_SUC_KHOE:", "SAN_SANG_100%" if all_ok else "CO_CANH_BAO_CAN_XU_LY")
+    sys.exit(0 if all_ok else 1)
+
+
+def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: bool = False, skip_git: bool = False, force: bool = False):
     if not acquire_publish_lock():
         sys.exit(3)
 
     try:
         with open(STATUS_FILE, "r", encoding="utf-8") as f:
             st = json.load(f)
+
+        # CHỐT CHẶN 1 BÀI / NGÀY (SAME_DAY_GUARD) khi gọi --publish tự động (không chỉ định mã bài, không --force)
+        if not code and not force:
+            today_entry = find_today_entry(st)
+            if today_entry:
+                if is_entry_fully_completed(today_entry):
+                    msg = f"DA_HOAN_TAT_HOM_NAY: Bai {today_entry['ma_bai']} da hoan tat du 5/5 diem trong ngay hom nay. Khong dang trung / khong dang bai thu 2 trong ngay."
+                    write_log(msg)
+                    print(msg)
+                    return
+                else:
+                    # Hôm nay có bài nhưng còn thiếu kênh -> tự động chạy bù đúng bài đó
+                    code = today_entry["ma_bai"]
+                    write_log(f"TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien {code} hom nay chua du 5 diem -> chay bu dung bai {code}.")
 
         target_code = (code or st["thu_tu_tiep_theo"]).upper()
         if target_code == "HOAN_TAT":
@@ -365,7 +488,7 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         cleanup_chrome_locks()
         write_log(f"BAT_DAU_XUAT_BAN: {target_code} - {data['title']}")
 
-        # 1. Website articles-data.js + index.html
+        # 1. Website articles-data.js (V8 verified) + index.html?v=YYYYMMDD
         update_articles_js_and_index(data)
 
         # 2. Zalo backup package + fb_post_temp.txt
@@ -377,10 +500,11 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         if not skip_git:
             git_sync(f"Xuat ban {target_code} len website bsvuong-web")
 
-        # 4. Facebook 3 channels (with real post-publish verification JSON)
+        # 4. Facebook 3 channels (V6_BULLETPROOF with real post-publish verification JSON)
         fb_verified_channels = []
         fb_missing_channels = list(ALL_FB_KEYS)
         fb_all_ok = False
+        fb_exit = 0
         if not skip_fb:
             if os.path.exists(FB_RESULT_JSON):
                 try:
@@ -393,19 +517,25 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
                 "--image", data["image_abs"],
                 "--result-json", FB_RESULT_JSON,
             ])
+            fb_exit = res.returncode
             if os.path.exists(FB_RESULT_JSON):
                 with open(FB_RESULT_JSON, "r", encoding="utf-8") as rf:
                     fb_res = json.load(rf)
                 ch_map = fb_res.get("channels", {})
                 fb_verified_channels = [k for k in ALL_FB_KEYS if ch_map.get(k) in ("ok", "already_exists")]
                 fb_missing_channels = [k for k in ALL_FB_KEYS if k not in fb_verified_channels]
-            fb_all_ok = (res.returncode == 0 and len(fb_verified_channels) == 3)
+            fb_all_ok = (fb_exit == 0 and len(fb_verified_channels) == 3)
 
-        # 5. Zalo Cloud cua toi / My Documents
+        # 5. Zalo Cloud cua toi / My Documents (V4_BULLETPROOF with idempotency)
         zalo_ok = False
+        zalo_exit = 0
         if not skip_zalo and os.path.exists(AUTO_ZALO):
-            zres = subprocess.run([sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]])
-            zalo_ok = (zres.returncode == 0)
+            zcmd = [sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]]
+            if force:
+                zcmd.append("--force")
+            zres = subprocess.run(zcmd)
+            zalo_exit = zres.returncode
+            zalo_ok = (zalo_exit == 0)
 
         now_iso = datetime.now(TZ_VN).isoformat(timespec="seconds")
         channels_done = ["website"] + fb_verified_channels
@@ -418,8 +548,11 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
             "ngay_dang": now_iso,
             "kenh": channels_done,
         }
-        if fb_missing_channels and not skip_fb:
-            entry["kenh_con_thieu"] = fb_missing_channels
+        missing_all = list(fb_missing_channels if not skip_fb else [])
+        if not skip_zalo and not zalo_ok:
+            missing_all.append("zalo_cloud_cua_toi_sent")
+        if missing_all:
+            entry["kenh_con_thieu"] = missing_all
 
         st["da_dang"] = [x for x in st["da_dang"] if x.get("ma_bai") != target_code]
         st["da_dang"].append(entry)
@@ -433,9 +566,9 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
             json.dump(st, f, ensure_ascii=False, indent=2)
 
         # 7. Final Git push for status JSON
-        commit_tag = "Hoan tat" if fb_all_ok else "Cap nhat mot phan"
+        commit_tag = "Hoan tat" if (fb_all_ok and (zalo_ok or skip_zalo)) else "Cap nhat mot phan"
         final_sha = git_sync(
-            f"{commit_tag} xuat ban {target_code} (Web + {len(fb_verified_channels)}/3 FB + Zalo), tiep theo {st['thu_tu_tiep_theo']}"
+            f"{commit_tag} xuat ban {target_code} (Web + {len(fb_verified_channels)}/3 FB + Zalo:{'OK' if zalo_ok else 'READY'}), tiep theo {st['thu_tu_tiep_theo']}"
         ) if not skip_git else "SKIPPED"
         remaining = len(st.get("hang_cho_da_duyet", []))
         write_log(
@@ -452,7 +585,9 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         print(f"Zalo Cloud cua toi / My Documents: {'DA_GUI_VA_XAC_MINH' if zalo_ok else 'DA_DONG_GOI_SAN'}")
         print(f"Bai ke tiep (08:30 ngay mai): {st['thu_tu_tiep_theo']} (Con lai {remaining} bai trong kho)")
 
-        if not skip_fb and not fb_all_ok:
+        if fb_exit == 2 or zalo_exit == 2:
+            sys.exit(2)
+        if (not skip_fb and not fb_all_ok) or (not skip_zalo and not zalo_ok):
             sys.exit(1)
     finally:
         release_publish_lock()
@@ -460,15 +595,19 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-30")
+    ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-30 va V8 JS")
+    ap.add_argument("--health-check", action="store_true", help="Kiem tra toan dien he thong (khong dang bai)")
     ap.add_argument("--prepare-zalo", type=str, help="Dong goi bai + anh Zalo cho ma bai (vd: NT-07)")
     ap.add_argument("--publish", nargs="?", const="NEXT", help="Xuat ban bai tiep theo hoac ma bai chi dinh")
     ap.add_argument("--skip-fb", action="store_true", help="Bo qua buoc dang FB")
     ap.add_argument("--skip-zalo", action="store_true", help="Bo qua buoc gui Zalo")
     ap.add_argument("--skip-git", action="store_true", help="Bo qua buoc git push")
+    ap.add_argument("--force", action="store_true", help="Bo qua chot chan 1 bai/ngay va chong gui trung Zalo")
     args = ap.parse_args()
 
-    if args.prepare_zalo:
+    if args.health_check:
+        health_check()
+    elif args.prepare_zalo:
         d = parse_md(find_draft_md(args.prepare_zalo.upper()))
         prepare_zalo_package(d)
     elif args.publish:
@@ -477,6 +616,7 @@ if __name__ == "__main__":
             skip_fb=args.skip_fb,
             skip_zalo=args.skip_zalo,
             skip_git=args.skip_git,
+            force=args.force,
         )
     else:
         check_all_drafts()

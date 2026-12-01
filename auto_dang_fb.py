@@ -1,20 +1,21 @@
-# V5_VERIFIED
+# V6_BULLETPROOF
 r"""
 Kịch bản tự động đăng bài + ảnh lên 3 kênh Facebook cố định của Nha khoa BS Trịnh Công Vương
-qua Chrome cục bộ (D:\bsvuong-web\chrome_fb_profile), có xác minh thực tế sau khi đăng.
+qua Chrome cục bộ (D:\bsvuong-web\chrome_fb_profile), đạt chuẩn chống lỗi tuyệt đối (V6_BULLETPROOF).
 
-Nâng cấp V5_VERIFIED:
-- Tự động dọn khóa Chrome và retry khởi chạy tối đa 3 lần (chống lỗi TargetClosedError khi mở lần đầu).
-- Chống đăng trùng thông minh: kiểm tra tiêu đề bài trên dòng thời gian của từng kênh trước khi đăng.
-- Hỗ trợ chọn kênh cụ thể (`--channels 1,2,3`) để chạy bù chính xác kênh thiếu.
-- Dán nội dung kèm xác minh độ dài và tự fallback `insert_text` nếu clipboard bị mất focus.
-- Tự động xử lý pop-up cản đường trên Facebook Page sau khi bấm Đăng (ví dụ: hộp thoại
-  "Trò chuyện trực tiếp với mọi người / Hãy thêm nút Gọi ngay" -> tự động bấm "Lúc khác" / "Not now").
-- Chờ hộp thoại soạn bài đóng hoàn toàn, sau đó TẢI LẠI TRANG và XÁC MINH THỰC TẾ bài viết
-  đã xuất hiện trên dòng thời gian của kênh trước khi kết luận THANH_CONG.
-- Xuất kết quả chi tiết dạng JSON (`--result-json`) để xuat_ban_dinh_ky.py ghi nhận chính xác 100%.
+Tính năng bảo vệ nhiều lớp:
+1. Dọn khóa Chrome & retry khởi chạy tối đa 3 lần (chống TargetClosedError).
+2. Ưu tiên kiểm tra nút 'Chuyển'/'Chuyển ngay' TRƯỚC khi kiểm tra khung soạn bài, đồng thời
+   XÁC MINH TÊN TÁC GIẢ (target_name) hiển thị bên trong hộp thoại Tạo bài viết để tuyệt đối không đăng nhầm kênh.
+3. Chống đăng trùng bằng dấu vân tay chuẩn hóa (bỏ dấu câu/ngoặc kép/khoảng trắng thừa).
+4. Đợi ảnh minh họa tải lên hoàn tất thực sự (tối đa 25s) và fallback insert_text nếu clipboard mất focus.
+5. Tự động bấm 'Lúc khác' / 'Not now' / 'Bỏ qua' với mọi pop-up chặn của Facebook Page (vd: 'Thêm nút Gọi ngay').
+6. Tải lại trang và XÁC MINH THỰC TẾ bài viết đã xuất hiện trên dòng thời gian; lưu ảnh bằng chứng
+   vào ban_nhap/noi_nha/logs/ (tự dọn ảnh cũ >14 ngày).
+7. Hỗ trợ `--verify-session` để kiểm tra phiên đăng nhập Facebook mà không đăng bài.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -42,8 +43,20 @@ DEBUG_DIR = r"D:\bsvuong-web\ban_nhap\noi_nha\logs"
 TZ_VN = timezone(timedelta(hours=7))
 
 
+def cleanup_old_debug_images(days: int = 14):
+    if not os.path.isdir(DEBUG_DIR):
+        return
+    cutoff = time.time() - days * 86400
+    for fpath in glob.glob(os.path.join(DEBUG_DIR, "*.png")):
+        try:
+            if os.path.getmtime(fpath) < cutoff:
+                os.remove(fpath)
+        except Exception:
+            pass
+
+
 def cleanup_profile_locks():
-    """Chỉ dọn các tệp khóa cũ và tiến trình Chrome đang bị treo giữ đúng PROFILE_DIR."""
+    """Chỉ dọn tiến trình Chrome treo đang giữ đúng PROFILE_DIR và các file khóa."""
     try:
         ps_cmd = (
             "Get-CimInstance Win32_Process | "
@@ -76,8 +89,7 @@ def launch_browser_with_retry(p, permissions=None):
             }
             if permissions:
                 kwargs["permissions"] = permissions
-            ctx = p.chromium.launch_persistent_context(**kwargs)
-            return ctx
+            return p.chromium.launch_persistent_context(**kwargs)
         except Exception as e:
             last_err = e
             print(f"  CANH_BAO: Khoi chay Chrome lan {attempt}/3 that bai ({e}). Dang thu lai...")
@@ -85,25 +97,30 @@ def launch_browser_with_retry(p, permissions=None):
     raise last_err
 
 
+def normalize_for_match(text: str) -> str:
+    """Chuẩn hóa chữ hoa, bỏ toàn bộ dấu câu/ngoặc kép/emoji để so sánh dấu vân tay không bao giờ bị lệch."""
+    s = (text or "").upper()
+    s = re.sub(r"[^0-9A-ZÀ-Ỹ]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def extract_fingerprint(post_content: str) -> str:
-    """Trích cụm chữ đặc trưng từ dòng tiêu đề đầu tiên (bỏ emoji) để xác minh bài trên dòng thời gian."""
+    """Trích cụm chữ đặc trưng từ dòng tiêu đề đầu tiên, đã chuẩn hóa bỏ dấu câu."""
     first_line = ""
     for ln in post_content.splitlines():
         s = ln.strip()
         if s:
             first_line = s
             break
-    # Bỏ ký tự biểu tượng/emoji ở đầu dòng, giữ chữ cái tiếng Việt + số + khoảng trắng
-    cleaned = re.sub(r"^[^\wÀ-ỹ]+", "", first_line).strip()
-    # Lấy khoảng 36 ký tự đầu để tránh bị rút gọn bởi "... Xem thêm"
-    words = cleaned.split()
+    norm = normalize_for_match(first_line)
+    words = norm.split()
     fp = ""
     for w in words:
         cand = (fp + " " + w).strip()
-        if len(cand) > 38 and len(fp) >= 18:
+        if len(cand) > 36 and len(fp) >= 18:
             break
         fp = cand
-    return fp.upper()
+    return fp
 
 
 def check_post_exists_on_timeline(page, url: str, fingerprint: str, reload_page: bool = True) -> bool:
@@ -114,14 +131,11 @@ def check_post_exists_on_timeline(page, url: str, fingerprint: str, reload_page:
         page.wait_for_timeout(4500)
     page.mouse.wheel(0, 750)
     page.wait_for_timeout(2500)
-    body = (page.inner_text("body") or "").upper()
-    if fingerprint in body:
+    if fingerprint in normalize_for_match(page.inner_text("body") or ""):
         return True
-    # Cuộn thêm 1 nhịp đề phòng có bài ghim phía trên
-    page.mouse.wheel(0, 900)
+    page.mouse.wheel(0, 950)
     page.wait_for_timeout(2000)
-    body = (page.inner_text("body") or "").upper()
-    return fingerprint in body
+    return fingerprint in normalize_for_match(page.inner_text("body") or "")
 
 
 def login_mode():
@@ -145,40 +159,25 @@ def login_mode():
     print("Da luu phien dang nhap thanh cong!")
 
 
-def ensure_switched_profile(page, target_name: str, url: str):
-    page.goto(url, timeout=60000)
-    page.wait_for_timeout(4000)
-
-    comp_sel = "div[role='button']:has-text('Bạn đang nghĩ gì'), div[role='button']:has-text('Tạo bài viết'), div[role='button']:has-text(\"What's on your mind\")"
-    comp = page.locator(comp_sel).first
-    if comp.count() > 0 and comp.is_visible():
-        return comp
-
-    # 2. Nút "Chuyển" / "Chuyển ngay" trực tiếp trên banner của Page
-    sw = page.locator(
-        "div[role='button'][aria-label='Chuyển'], "
-        "div[role='button'][aria-label='Chuyển ngay'], "
-        "div[role='button'][aria-label='Switch'], "
-        "div[role='button'][aria-label='Switch now'], "
-        "div[role='button']:has-text('Chuyển ngay')"
-    ).first
-    if sw.count() > 0 and sw.is_visible():
-        print(f"  Bam nut Chuyen truc tiep tren trang cho {target_name}...")
-        sw.click()
-        page.wait_for_timeout(4500)
-        sw_confirm = page.locator(
-            "div[role='dialog'] div[role='button'][aria-label='Chuyển'], "
-            "div[role='dialog'] div[role='button'][aria-label='Switch']"
-        ).last
-        if sw_confirm.count() > 0 and sw_confirm.is_visible():
-            sw_confirm.click()
-            page.wait_for_timeout(6000)
-        page.goto(url, timeout=60000)
+def verify_session_only():
+    with sync_playwright() as p:
+        ctx = launch_browser_with_retry(p)
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.goto("https://www.facebook.com", timeout=60000)
         page.wait_for_timeout(4000)
-        if comp.count() > 0 and comp.is_visible():
-            return comp
+        cookies = ctx.cookies("https://www.facebook.com")
+        has_c_user = any(c.get("name") == "c_user" for c in cookies)
+        logged = has_c_user and ("login" not in page.url) and (page.locator("input[name='email']").count() == 0)
+        ctx.close()
+    if logged:
+        print("FB_SESSION_OK: Phien dang nhap Facebook hop le (c_user active).")
+        sys.exit(0)
+    else:
+        print("CANH_BAO_DANG_NHAP: Phien Facebook het han hoac yeu cau dang nhap/2FA.")
+        sys.exit(2)
 
-    # 3. Chuyển hồ sơ qua menu tài khoản góc trên bên phải
+
+def _switch_via_top_right_menu(page, target_name: str, url: str):
     print(f"  Chuyen ho so qua menu tai khoan goc phai sang: {target_name}...")
     acc_btn = page.locator(
         "div[role='button'][aria-label*='Tài khoản'], "
@@ -204,10 +203,79 @@ def ensure_switched_profile(page, target_name: str, url: str):
             if prof_item.count() > 0 and prof_item.is_visible():
                 prof_item.click()
                 page.wait_for_timeout(6000)
-
     page.goto(url, timeout=60000)
     page.wait_for_timeout(4000)
-    return comp
+
+
+def ensure_switched_profile(page, target_name: str, url: str):
+    page.goto(url, timeout=60000)
+    page.wait_for_timeout(4000)
+
+    # 1. LUÔN ưu tiên kiểm tra xem trang có nút "Chuyển" / "Chuyển ngay" không (dấu hiệu chưa ở đúng tư cách Page)
+    sw = page.locator(
+        "div[role='button'][aria-label='Chuyển'], "
+        "div[role='button'][aria-label='Chuyển ngay'], "
+        "div[role='button'][aria-label='Switch'], "
+        "div[role='button'][aria-label='Switch now'], "
+        "div[role='button']:has-text('Chuyển ngay')"
+    ).first
+    if sw.count() > 0 and sw.is_visible():
+        print(f"  Bam nut Chuyen truc tiep tren trang cho {target_name}...")
+        sw.click()
+        page.wait_for_timeout(4500)
+        sw_confirm = page.locator(
+            "div[role='dialog'] div[role='button'][aria-label='Chuyển'], "
+            "div[role='dialog'] div[role='button'][aria-label='Switch']"
+        ).last
+        if sw_confirm.count() > 0 and sw_confirm.is_visible():
+            sw_confirm.click()
+            page.wait_for_timeout(6000)
+        page.goto(url, timeout=60000)
+        page.wait_for_timeout(4000)
+
+    comp_sel = (
+        "div[role='button']:has-text('Bạn đang nghĩ gì'), "
+        "div[role='button']:has-text('Tạo bài viết'), "
+        "div[role='button']:has-text(\"What's on your mind\")"
+    )
+    comp = page.locator(comp_sel).first
+    if comp.count() > 0 and comp.is_visible():
+        return comp
+
+    # 2. Nếu vẫn chưa thấy khung soạn bài chính chủ -> chuyển qua menu tài khoản góc trên bên phải
+    _switch_via_top_right_menu(page, target_name, url)
+    return page.locator(comp_sel).first
+
+
+def verify_composer_author(dialog, target_name: str) -> bool:
+    """Xác minh tên hồ sơ (target_name) hiển thị đúng trong hộp thoại Tạo bài viết."""
+    try:
+        dlg_norm = normalize_for_match(dialog.inner_text() or "")
+        target_norm = normalize_for_match(target_name)
+        if target_norm in dlg_norm:
+            return True
+        # Kiểm tra 3 từ đầu tiên của target_name (phòng trường hợp tên dài bị cắt dấu ...)
+        short_target = " ".join(target_norm.split()[:3])
+        return len(short_target) >= 6 and (short_target in dlg_norm)
+    except Exception:
+        return False
+
+
+def wait_image_uploaded(dialog, timeout_sec: int = 25) -> bool:
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        try:
+            has_remove = dialog.locator(
+                "div[aria-label*='Gỡ file đính kèm'], div[aria-label*='Remove'], div[aria-label*='đã thêm']"
+            ).count() > 0
+            has_preview_img = dialog.locator("img[src^='blob:'], img[src*='scontent']").count() > 0
+            if has_remove or has_preview_img:
+                time.sleep(1.5)
+                return True
+        except Exception:
+            pass
+        time.sleep(1.0)
+    return False
 
 
 def fill_post_text(page, tb, post_content: str):
@@ -238,10 +306,10 @@ def fill_post_text(page, tb, post_content: str):
 
 def dismiss_post_popups_and_wait(page) -> bool:
     """
-    Xử lý các hộp thoại phụ của Facebook Page bật ra sau khi bấm 'Đăng'
-    (như: 'Trò chuyện trực tiếp với mọi người / Hãy thêm nút Gọi ngay' -> bấm 'Lúc khác',
+    Xử lý triệt để mọi hộp thoại phụ Facebook Page bật ra sau khi bấm 'Đăng'
+    (như 'Trò chuyện trực tiếp với mọi người / Hãy thêm nút Gọi ngay' -> bấm 'Lúc khác',
     'Thêm nút gửi tin nhắn', 'WhatsApp', 'Quảng cáo bài viết'...)
-    và chờ cho tới khi toàn bộ hộp thoại soạn bài đóng hoàn toàn.
+    và chờ cho đến khi toàn bộ hộp thoại soạn bài đóng hoàn toàn.
     """
     dismiss_labels = [
         "Lúc khác",
@@ -257,11 +325,10 @@ def dismiss_post_popups_and_wait(page) -> bool:
         + [f"div[role='dialog'] div[role='button']:has-text('{lbl}')" for lbl in dismiss_labels]
     )
 
-    deadline = time.time() + 35
+    deadline = time.time() + 40
     clicked_dismiss = 0
     reclicked_post = 0
     while time.time() < deadline:
-        # 1. Nếu xuất hiện pop-up phụ ("Lúc khác" / "Not now" / "Bỏ qua") -> bấm ngay!
         d_btn = page.locator(dismiss_sel).last
         if d_btn.count() > 0 and d_btn.is_visible():
             btn_txt = (d_btn.inner_text() or d_btn.get_attribute("aria-label") or "Luc khac").strip()
@@ -274,7 +341,6 @@ def dismiss_post_popups_and_wait(page) -> bool:
             except Exception:
                 pass
 
-        # 2. Kiểm tra xem hộp thoại tạo bài / nút Đăng còn mở không
         post_btn = page.locator(
             "div[role='dialog'] div[role='button'][aria-label='Đăng'], "
             "div[role='dialog'] div[role='button'][aria-label='Post']"
@@ -288,10 +354,8 @@ def dismiss_post_popups_and_wait(page) -> bool:
             print("  Hop thoai dang bai da dong hoan toan.")
             return True
 
-        # Nếu vừa tắt pop-up mà nút Đăng vẫn còn sáng và bấm được -> bấm lại 1 lần nữa
         if clicked_dismiss > 0 and post_visible and reclicked_post < 1:
-            disabled = post_btn.get_attribute("aria-disabled")
-            if disabled != "true":
+            if post_btn.get_attribute("aria-disabled") != "true":
                 print("  Bam lai nut Dang sau khi dong hop thoai phu...")
                 try:
                     post_btn.click()
@@ -303,7 +367,7 @@ def dismiss_post_popups_and_wait(page) -> bool:
 
         page.wait_for_timeout(1200)
 
-    print("  CANH_BAO: Qua 35 giay nhung hop thoai dang bai van chua dong het.")
+    print("  CANH_BAO: Qua 40 giay nhung hop thoai dang bai van chua dong het.")
     return False
 
 
@@ -316,7 +380,7 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
         post_content = f.read().strip()
 
     fingerprint = extract_fingerprint(post_content)
-    print(f"Dau van tay xac minh bai viet: '{fingerprint}'")
+    print(f"Dau van tay chuan hoa xac minh bai viet: '{fingerprint}'")
 
     target_channels = [
         ch for ch in CHANNELS
@@ -327,6 +391,7 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
         sys.exit(1)
 
     os.makedirs(DEBUG_DIR, exist_ok=True)
+    cleanup_old_debug_images(14)
     success_count = 0
     results = []
     channel_status = {}
@@ -350,7 +415,6 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                     print(f"--- Dang xu ly {name} (Lan {attempt}) ---")
                     comp = ensure_switched_profile(page, target_name, url)
 
-                    # Kiểm tra chống đăng trùng trước khi mở hộp thoại tạo bài
                     if check_post_exists_on_timeline(page, url, fingerprint, reload_page=False):
                         print(f"DA_CO_SAN (KHONG DANG TRUNG): {name}")
                         results.append(f"{name}: Da co san tren trang (xac minh)")
@@ -359,7 +423,6 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                         posted = True
                         break
 
-                    # Cuộn về đầu trang để bấm khung soạn bài
                     page.evaluate("window.scrollTo(0, 0)")
                     page.wait_for_timeout(1200)
                     comp.wait_for(state="visible", timeout=15000)
@@ -369,6 +432,15 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                     dialog = page.locator("div[role='dialog']").filter(has=page.locator("div[role='textbox']")).first
                     tb = dialog.locator("div[role='textbox']").first
                     tb.wait_for(state="visible", timeout=15000)
+
+                    # XÁC MINH ĐÚNG TÁC GIẢ BÊN TRONG HỘP THOẠI TẠO BÀI VIẾT
+                    if not verify_composer_author(dialog, target_name):
+                        print(f"  CANH_BAO: Hop thoai khong hien dung ten tac gia '{target_name}' -> dong va chuyen lai ho so!")
+                        page.keyboard.press("Escape")
+                        page.wait_for_timeout(1500)
+                        _switch_via_top_right_menu(page, target_name, url)
+                        raise RuntimeError(f"Sai ho so dang dang (khong khop '{target_name}'), thu lai")
+
                     fill_post_text(page, tb, post_content)
 
                     if dialog.locator("input[type='file']").count() == 0:
@@ -377,9 +449,9 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                             p_btn.click()
                             page.wait_for_timeout(1500)
                     dialog.locator("input[type='file']").first.set_input_files(image_path)
-                    page.wait_for_timeout(5000)
+                    img_ready = wait_image_uploaded(dialog, timeout_sec=25)
+                    print(f"  Trang thai tai anh minh hoa: {'OK' if img_ready else 'TIMEOUT_CANH_BAO'}")
 
-                    # Xử lý bước "Tiếp" / "Next" (đặc biệt trên Facebook Page)
                     for _ in range(3):
                         post_btn_exact = page.locator(
                             "div[role='dialog'] div[role='button'][aria-label='Đăng'], "
@@ -392,18 +464,20 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                             "div[role='dialog'] div[role='button'][aria-label='Next']"
                         ).last
                         if next_btn.count() > 0 and next_btn.is_visible():
+                            for _ in range(10):
+                                if next_btn.get_attribute("aria-disabled") != "true":
+                                    break
+                                page.wait_for_timeout(1000)
                             print("  Bam nut Tiep...")
                             next_btn.click()
                             page.wait_for_timeout(3000)
 
-                    # Bấm chính xác nút aria-label='Đăng' / 'Post' (tránh bấm nhầm dòng 'Lựa chọn lịch đăng · Đăng ngay')
                     post_btn = page.locator(
                         "div[role='dialog'] div[role='button'][aria-label='Đăng'], "
                         "div[role='dialog'] div[role='button'][aria-label='Post']"
                     ).last
                     post_btn.wait_for(state="visible", timeout=15000)
-                    # Đợi nút Đăng hết trạng thái disabled (nếu ảnh đang upload nốt)
-                    for _ in range(10):
+                    for _ in range(15):
                         if post_btn.get_attribute("aria-disabled") != "true":
                             break
                         page.wait_for_timeout(1000)
@@ -412,11 +486,9 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                     post_btn.click()
                     page.wait_for_timeout(3000)
 
-                    # Xử lý pop-up 'Thêm nút Gọi ngay -> Lúc khác' và chờ dialog đóng hẳn
                     closed = dismiss_post_popups_and_wait(page)
                     page.wait_for_timeout(4000)
 
-                    # XÁC MINH THỰC TẾ: tải lại trang và kiểm tra bài đã xuất hiện thật trên dòng thời gian
                     verified = False
                     for v_try in range(1, 3):
                         if check_post_exists_on_timeline(page, url, fingerprint, reload_page=True):
@@ -425,7 +497,13 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                         print(f"  Chua thay bai sau lan kiem chung {v_try}/2 -> doi 5 giay thu lai...")
                         page.wait_for_timeout(5000)
 
+                    ts_day = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
                     if verified:
+                        ok_shot = os.path.join(DEBUG_DIR, f"fb_ok_k{idx_str}_{ts_day}.png")
+                        try:
+                            page.screenshot(path=ok_shot)
+                        except Exception:
+                            pass
                         print(f"THANH_CONG (DA XAC MINH TREN TRANG): {name}")
                         results.append(f"{name}: Thanh cong (da xac minh)")
                         status_val = "ok"
@@ -433,14 +511,13 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                         posted = True
                         break
                     else:
-                        ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
-                        shot = os.path.join(DEBUG_DIR, f"fb_fail_k{idx_str}_{ts}.png")
+                        fail_shot = os.path.join(DEBUG_DIR, f"fb_fail_k{idx_str}_{ts_day}.png")
                         try:
-                            page.screenshot(path=shot)
+                            page.screenshot(path=fail_shot)
                         except Exception:
                             pass
                         raise RuntimeError(
-                            f"Khong xac minh thay bai viet tren dong thoi gian sau khi bam Dang (dialog_closed={closed}, shot={shot})"
+                            f"Khong xac minh thay bai viet tren dong thoi gian sau khi bam Dang (dialog_closed={closed}, shot={fail_shot})"
                         )
                 except Exception as e:
                     print(f"LOI_TAM_THOI tai {name} (Lan {attempt}): {e}")
@@ -476,6 +553,7 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--login", action="store_true")
+    ap.add_argument("--verify-session", action="store_true", help="Kiem tra phien dang nhap FB (khong dang bai)")
     ap.add_argument("--text-file", type=str)
     ap.add_argument("--image", type=str)
     ap.add_argument("--channels", type=str, help="Danh sach kenh can dang, vd: 1,2,3 hoac 2,3")
@@ -484,6 +562,8 @@ if __name__ == "__main__":
 
     if args.login:
         login_mode()
+    elif args.verify_session:
+        verify_session_only()
     elif args.text_file and args.image:
         sel = [x.strip() for x in args.channels.split(",") if x.strip()] if args.channels else None
         post_to_channels(args.text_file, args.image, selected_ids=sel, result_json=args.result_json)
