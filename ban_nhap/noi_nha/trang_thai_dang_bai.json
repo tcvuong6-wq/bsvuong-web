@@ -1,6 +1,6 @@
 {
   "chuoi_bai": "noi_nha_15_bai",
-  "thu_tu_tiep_theo": "NT-07",
+  "thu_tu_tiep_theo": "NT-08",
   "da_dang": [
     {
       "ma_bai": "NT-01",
@@ -68,17 +68,14 @@
     {
       "ma_bai": "NT-07",
       "tieu_de": "NT-07: Che tủy trực tiếp và gián tiếp: So sánh kỹ thuật, vật liệu và kết quả",
-      "ngay_dang": "2026-12-01T08:28:57+07:00",
+      "ngay_dang": "2026-12-01T08:32:56+07:00",
       "kenh": [
-        "website"
-      ],
-      "kenh_cho_dang": [
+        "website",
         "facebook_61584067525360",
         "facebook_61594599253941",
         "facebook_61573412887310"
-      ],
-      "ghi_chu": "Đã xuất bản lên website (commit ecb8fed). Chưa mở được trình duyệt Facebook do lỗi hệ thống: conversation is not open in any Hub window."
+      ]
     }
   ],
-  "cap_nhat_lan_cuoi": "2026-12-01T08:28:57+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-01T08:32:56+07:00"
 }
