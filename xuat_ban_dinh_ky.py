@@ -31,6 +31,7 @@ STATUS_FILE = os.path.join(DRAFT_DIR, "trang_thai_dang_bai.json")
 ARTICLES_JS = os.path.join(ROOT, "assets", "js", "articles-data.js")
 FB_TEMP = os.path.join(DRAFT_DIR, "fb_post_temp.txt")
 AUTO_FB = os.path.join(ROOT, "auto_dang_fb.py")
+AUTO_ZALO = os.path.join(ROOT, "auto_gui_zalo.py")
 
 TZ_VN = timezone(timedelta(hours=7))
 
@@ -233,8 +234,14 @@ def publish_article(code: str | None = None, skip_fb: bool = False):
         res = subprocess.run([sys.executable, "-u", AUTO_FB, "--text-file", FB_TEMP, "--image", data["image_abs"]])
         fb_ok = (res.returncode == 0)
 
+    # 4. Zalo Cloud cua toi (auto-send text + image if QR session is active)
+    zalo_ok = False
+    if os.path.exists(AUTO_ZALO):
+        zres = subprocess.run([sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]])
+        zalo_ok = (zres.returncode == 0)
+
     now_iso = datetime.now(TZ_VN).isoformat(timespec="seconds")
-    channels_done = ["website", "zalo_cloud_cua_toi_ready"]
+    channels_done = ["website", "zalo_cloud_cua_toi_sent" if zalo_ok else "zalo_cloud_cua_toi_ready"]
     if fb_ok:
         channels_done.extend(["facebook_61584067525360", "facebook_61594599253941", "facebook_61573412887310"])
 
