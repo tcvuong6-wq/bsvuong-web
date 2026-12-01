@@ -1,15 +1,19 @@
-# ZALO_CLOUD_V4_BULLETPROOF
+# ZALO_CLOUD_V5_VERIFIED
 r"""
 Kịch bản tự động gửi bài viết + ảnh vào mục 'Cloud của tôi' / 'My Documents' (KEY_NAME_SEND2ME)
 trên Zalo Web (chat.zalo.me) sử dụng chung hồ sơ cố định D:\bsvuong-web\chrome_fb_profile.
 
-Nâng cấp V4_BULLETPROOF:
-- Tự động dọn khóa Chrome và retry khởi chạy tối đa 3 lần (chống TargetClosedError).
-- Nhận diện cả giao diện tiếng Việt ('Cloud của tôi') và tiếng Anh ('My Documents').
-- CHỐNG GỬI TRÙNG thông minh: kiểm tra dấu vân tay chuẩn hóa của bài viết trong lịch sử chat trước khi gửi (trừ khi truyền --force).
-- Hỗ trợ xác nhận nút 'Gửi'/'Send' nếu Zalo bật hộp thoại preview sau khi chọn file ảnh.
-- Dán nội dung kèm fallback insert_text và xác minh thực tế bài đã hiển thị trong khung chat.
-- Hỗ trợ `--verify-session` để kiểm tra phiên Zalo Web còn sống không (không gửi tin nhắn).
+Nâng cấp V5_VERIFIED (rà soát thực chiến DOM Zalo Web):
+1. Dọn khóa Chrome & retry khởi chạy tối đa 3 lần (chống TargetClosedError).
+2. Nhận diện cả giao diện tiếng Việt ('Cloud của tôi') và tiếng Anh ('My Documents').
+3. CHỐNG GỬI TRÙNG chính xác trong khung chat `#messageView` (không quét nhầm sidebar).
+4. Thứ tự gửi an toàn: ẢNH TRƯỚC -> CHỮ SAU. Nếu ảnh lỗi sẽ dừng ngay không gửi chữ,
+   tránh bẫy 'đã có chữ nhưng thiếu ảnh' khi chạy bù.
+5. XÁC MINH THỰC TẾ gửi ảnh: đếm số lượng ảnh (`div[data-id*='SentMsg_Photo']` & `img[src^='blob:']`)
+   trong `#messageView` trước và sau `set_files` (chờ tối đa 25 giây) để khẳng định ảnh đã gửi thật sự.
+6. XÁC MINH THỰC TẾ gửi chữ: dán + fallback `insert_text`, kiểm tra `#richInput` đã rỗng sau khi nhấn Enter
+   (nếu còn chữ tự bấm nút gửi / Enter lại), và xác minh dấu vân tay xuất hiện trong `#messageView`.
+7. Tự retry tối đa 2 lần cho mỗi bước gửi ảnh/chữ nếu mạng chập chờn; chụp ảnh lỗi vào `ban_nhap/noi_nha/logs/`.
 """
 import argparse
 import os
@@ -139,36 +143,78 @@ def _open_cloud_chat(page) -> bool:
     return False
 
 
+def _get_chat_text(page) -> str:
+    mv = page.locator("#messageView").first
+    if mv.count() > 0:
+        return mv.inner_text() or ""
+    return page.inner_text("body") or ""
+
+
+def _count_chat_photos(page) -> tuple[int, int]:
+    """Trả về (số khối tin nhắn ảnh SentMsg_Photo, số thẻ img blob trong #messageView)."""
+    try:
+        res = page.evaluate("""() => {
+            const mv = document.querySelector('#messageView') || document.body;
+            const photoMsgs = mv.querySelectorAll("div[data-id='div_SentMsg_Photo'], div[data-id='div_LastSentMsg_Photo']").length;
+            const blobImgs = mv.querySelectorAll("img[src^='blob:']").length;
+            return [photoMsgs, blobImgs];
+        }""")
+        return int(res[0]), int(res[1])
+    except Exception:
+        return 0, 0
+
+
 def _send_image_on_page(page, image_path: str) -> bool:
     if not os.path.exists(image_path):
         print("LOI_ZALO_ANH: Khong ton tai file anh:", image_path)
         return False
-    try:
-        photo_btn = page.locator(
-            "div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh'], div[title='Send photo']"
-        ).first
-        photo_btn.wait_for(state="visible", timeout=15000)
-        with page.expect_file_chooser(timeout=15000) as fc_info:
-            photo_btn.click()
-        file_chooser = fc_info.value
-        file_chooser.set_files(image_path)
+
+    for attempt in range(1, 3):
+        try:
+            before_msgs, before_blobs = _count_chat_photos(page)
+            photo_btn = page.locator(
+                "div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh'], div[title='Send photo']"
+            ).first
+            photo_btn.wait_for(state="visible", timeout=15000)
+            with page.expect_file_chooser(timeout=15000) as fc_info:
+                photo_btn.click()
+            file_chooser = fc_info.value
+            file_chooser.set_files(image_path)
+            page.wait_for_timeout(2000)
+
+            # Nếu Zalo bật hộp thoại preview ảnh có nút Gửi thì bấm xác nhận (chỉ trong modal/dialog)
+            modal_send = page.locator(
+                "div.zl-modal div[data-translate-inner='STR_SEND'], "
+                "div[role='dialog'] button:has-text('Gửi'), "
+                "div.zl-modal button:has-text('Gửi')"
+            ).last
+            if modal_send.count() > 0 and modal_send.is_visible():
+                try:
+                    modal_send.click()
+                    page.wait_for_timeout(2000)
+                except Exception:
+                    pass
+
+            # XÁC MINH THỰC TẾ: đợi tối đa 25s đến khi số lượng ảnh trong #messageView tăng lên
+            deadline = time.time() + 25
+            verified = False
+            while time.time() < deadline:
+                cur_msgs, cur_blobs = _count_chat_photos(page)
+                if cur_msgs > before_msgs or cur_blobs > before_blobs:
+                    verified = True
+                    break
+                page.wait_for_timeout(1000)
+
+            if verified:
+                page.wait_for_timeout(2000)
+                print(f"ZALO_ANH: Da gui va xac minh anh minh hoa thanh cong vao Cloud cua toi / My Documents (lan {attempt}).")
+                return True
+            else:
+                print(f"CANH_BAO_ZALO_ANH (lan {attempt}): Khong thay so anh tang trong #messageView ({before_msgs}->{cur_msgs}, {before_blobs}->{cur_blobs}).")
+        except Exception as e:
+            print(f"LOI_ZALO_ANH (lan {attempt}): {e}")
         page.wait_for_timeout(2500)
-        # Nếu phiên bản Zalo Web hiện modal preview với nút Gửi / Send thì bấm xác nhận
-        send_modal_btn = page.locator(
-            "div[data-translate-inner='STR_SEND'], button:has-text('Gửi'), div[role='button'][title='Gửi']"
-        ).last
-        if send_modal_btn.count() > 0 and send_modal_btn.is_visible():
-            try:
-                send_modal_btn.click()
-                page.wait_for_timeout(2500)
-            except Exception:
-                pass
-        page.wait_for_timeout(3000)
-        print("ZALO_ANH: Da gui anh minh hoa thanh cong vao Cloud cua toi / My Documents.")
-        return True
-    except Exception as e:
-        print(f"LOI_ZALO_ANH: {e}")
-        return False
+    return False
 
 
 def _send_text_on_page(page, text_file: str) -> bool:
@@ -178,44 +224,72 @@ def _send_text_on_page(page, text_file: str) -> bool:
     with open(text_file, "r", encoding="utf-8") as f:
         post_content = f.read().strip()
     fp = _extract_fingerprint(post_content)
-    try:
-        box = page.locator("#richInput, div[id='richInput'], div[contenteditable='true']").last
-        box.wait_for(state="visible", timeout=15000)
-        box.click()
-        page.wait_for_timeout(400)
-        try:
-            page.evaluate("text => navigator.clipboard.writeText(text)", post_content)
-            page.keyboard.press("Control+V")
-            page.wait_for_timeout(1800)
-        except Exception:
-            pass
 
-        cur_len = len((box.inner_text() or "").strip())
-        if cur_len < max(40, int(len(post_content) * 0.5)):
-            print(f"  Zalo clipboard dan thieu ({cur_len}/{len(post_content)}) -> dung fallback insert_text...")
+    for attempt in range(1, 3):
+        try:
+            box = page.locator("#richInput, div[id='richInput'], div[contenteditable='true']").last
+            box.wait_for(state="visible", timeout=15000)
             box.click()
+            page.wait_for_timeout(400)
             page.keyboard.press("Control+A")
             page.keyboard.press("Backspace")
-            lines = post_content.splitlines()
-            for idx, ln in enumerate(lines):
-                if ln:
-                    page.keyboard.insert_text(ln)
-                if idx < len(lines) - 1:
-                    page.keyboard.press("Shift+Enter")
-            page.wait_for_timeout(1200)
+            page.wait_for_timeout(200)
 
-        page.keyboard.press("Enter")
-        page.wait_for_timeout(4000)
+            try:
+                page.evaluate("text => navigator.clipboard.writeText(text)", post_content)
+                page.keyboard.press("Control+V")
+                page.wait_for_timeout(1800)
+            except Exception:
+                pass
 
-        body_norm = normalize_for_match(page.inner_text("body") or "")
-        if fp and fp not in body_norm:
-            print(f"CANH_BAO_ZALO_TEXT: Khong tim thay dau van tay '{fp}' trong cua so chat sau khi gui.")
-            return False
-        print("ZALO_TEXT: Da gui va xac minh noi dung bai viet thanh cong vao Cloud cua toi / My Documents.")
-        return True
-    except Exception as e:
-        print(f"LOI_ZALO_TEXT: {e}")
-        return False
+            cur_len = len((box.inner_text() or "").strip())
+            if cur_len < max(40, int(len(post_content) * 0.5)):
+                print(f"  Zalo clipboard dan thieu ({cur_len}/{len(post_content)}) -> dung fallback insert_text...")
+                box.click()
+                page.keyboard.press("Control+A")
+                page.keyboard.press("Backspace")
+                lines = post_content.splitlines()
+                for idx, ln in enumerate(lines):
+                    if ln:
+                        page.keyboard.insert_text(ln)
+                    if idx < len(lines) - 1:
+                        page.keyboard.press("Shift+Enter")
+                page.wait_for_timeout(1200)
+
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(2500)
+
+            # Nếu ô nhập vẫn còn chữ (Enter bị nuốt bởi preview link hoặc mất focus) -> bấm nút Gửi hoặc Enter lại
+            if len((box.inner_text() or "").strip()) > 10:
+                send_btn = page.locator(
+                    "div[data-translate-title='STR_SEND'], div[title='Gửi'], div[title='Send'], [data-id='btn_Chat_Send']"
+                ).last
+                if send_btn.count() > 0 and send_btn.is_visible():
+                    send_btn.click()
+                else:
+                    box.click()
+                    page.keyboard.press("Enter")
+                page.wait_for_timeout(3000)
+
+            # XÁC MINH THỰC TẾ trong khung chat #messageView
+            deadline = time.time() + 15
+            verified = False
+            while time.time() < deadline:
+                chat_norm = normalize_for_match(_get_chat_text(page))
+                if not fp or fp in chat_norm:
+                    verified = True
+                    break
+                page.wait_for_timeout(1000)
+
+            if verified:
+                print(f"ZALO_TEXT: Da gui va xac minh noi dung bai viet thanh cong vao Cloud cua toi / My Documents (lan {attempt}).")
+                return True
+            else:
+                print(f"CANH_BAO_ZALO_TEXT (lan {attempt}): Khong thay dau van tay '{fp}' trong #messageView sau khi gui.")
+        except Exception as e:
+            print(f"LOI_ZALO_TEXT (lan {attempt}): {e}")
+        page.wait_for_timeout(2500)
+    return False
 
 
 def verify_session_only():
@@ -226,15 +300,20 @@ def verify_session_only():
         page.wait_for_timeout(5500)
         ok = is_logged_in(page)
         cloud_ok = _open_cloud_chat(page) if ok else False
+        photo_ok = False
+        input_ok = False
+        if cloud_ok:
+            photo_ok = page.locator("div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh']").first.is_visible()
+            input_ok = page.locator("#richInput").first.is_visible()
         ctx.close()
-    if ok and cloud_ok:
-        print("ZALO_SESSION_OK: Phien Zalo Web hop le va mo duoc Cloud cua toi / My Documents.")
+    if ok and cloud_ok and photo_ok and input_ok:
+        print("ZALO_SESSION_OK: Phien Zalo Web hop le, mo duoc My Documents/Cloud cua toi, nut gui anh & o nhap chu san sang 100%.")
         sys.exit(0)
     elif not ok:
         print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web chua dang nhap (can quet ma QR 1 lan).")
         sys.exit(2)
     else:
-        print("LOI_ZALO: Da dang nhap nhung khong mo duoc muc Cloud cua toi / My Documents.")
+        print(f"LOI_ZALO: cloud_ok={cloud_ok}, photo_ok={photo_ok}, input_ok={input_ok}")
         sys.exit(1)
 
 
@@ -270,10 +349,10 @@ def login_zalo_once(test_text_file: str | None = None, test_image: str | None = 
 
         if logged and (test_text_file or test_image):
             if _open_cloud_chat(page):
-                if test_text_file:
-                    _send_text_on_page(page, test_text_file)
                 if test_image:
                     _send_image_on_page(page, test_image)
+                if test_text_file:
+                    _send_text_on_page(page, test_text_file)
 
         ctx.close()
     if logged:
@@ -310,17 +389,23 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
             ctx.close()
             sys.exit(1)
 
-        # Chống gửi trùng thông minh (trừ khi --force)
+        # Chống gửi trùng chính xác trong khung tin nhắn #messageView
         if not force and fp:
-            existing_norm = normalize_for_match(page.inner_text("body") or "")
+            existing_norm = normalize_for_match(_get_chat_text(page))
             if fp in existing_norm:
-                print(f"ZALO_DA_CO_SAN (KHONG GUI TRUNG): '{fp}' da ton tai trong Cloud cua toi / My Documents.")
+                print(f"ZALO_DA_CO_SAN (KHONG GUI TRUNG): '{fp}' da ton tai trong #messageView (My Documents / Cloud cua toi).")
                 ctx.close()
                 print("THANH_CONG_ZALO_CLOUD")
                 return
 
-        ok_txt = _send_text_on_page(page, text_file) if text_file else True
+        # Thứ tự an toàn: GỬI ẢNH TRƯỚC -> GỬI CHỮ SAU (nếu ảnh lỗi sẽ không gửi chữ để lần sau chạy bù sạch sẽ)
         ok_img = _send_image_on_page(page, image_path) if image_path else True
+        ok_txt = False
+        if ok_img:
+            ok_txt = _send_text_on_page(page, text_file) if text_file else True
+        else:
+            print("DUNG_GUI_CHU_ZALO: Vi buoc gui anh chua thanh cong, giu nguyen de lan chay bu gui tron goi anh + chu.")
+
         if not (ok_img and ok_txt):
             ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
             try:
@@ -338,7 +423,7 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--login", action="store_true", help="Mo Zalo Web de quet QR 1 lan va luu phien")
-    ap.add_argument("--verify-session", action="store_true", help="Kiem tra phien Zalo Web (khong gui tin nhan)")
+    ap.add_argument("--verify-session", action="store_true", help="Kiem tra phien Zalo Web va DOM nut gui (khong gui tin nhan)")
     ap.add_argument("--qr-out", type=str, help="Duong dan luu anh chup ma QR")
     ap.add_argument("--text-file", type=str, help="File noi dung bai viet")
     ap.add_argument("--image", type=str, help="File anh minh hoa (.jpg)")

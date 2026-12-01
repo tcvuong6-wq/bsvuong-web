@@ -236,6 +236,18 @@ def verify_articles_js_integrity(slug: str | None = None, use_v8: bool = True):
 
 def prepare_zalo_package(data: dict) -> str:
     os.makedirs(ZALO_DIR, exist_ok=True)
+    # Di chuyển an toàn tệp bài ngày cũ sang D:\File_Trung_Lap_Cho_Xoa\zalo_hom_nay_cu (tuyệt đối không xóa vĩnh viễn)
+    archive_dir = r"D:\File_Trung_Lap_Cho_Xoa\zalo_hom_nay_cu"
+    keep_names = {f"{data['code']}_noi_dung_zalo.txt", os.path.basename(data["image_abs"]), "dang_zalo_nhanh.html"}
+    for fname in os.listdir(ZALO_DIR):
+        if fname not in keep_names:
+            src_f = os.path.join(ZALO_DIR, fname)
+            if os.path.isfile(src_f):
+                try:
+                    os.makedirs(archive_dir, exist_ok=True)
+                    shutil.move(src_f, os.path.join(archive_dir, fname))
+                except Exception:
+                    pass
     txt_out = os.path.join(ZALO_DIR, f"{data['code']}_noi_dung_zalo.txt")
     img_out = os.path.join(ZALO_DIR, os.path.basename(data["image_abs"]))
     html_out = os.path.join(ZALO_DIR, "dang_zalo_nhanh.html")
@@ -526,10 +538,12 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
                 fb_missing_channels = [k for k in ALL_FB_KEYS if k not in fb_verified_channels]
             fb_all_ok = (fb_exit == 0 and len(fb_verified_channels) == 3)
 
-        # 5. Zalo Cloud cua toi / My Documents (V4_BULLETPROOF with idempotency)
+        # 5. Zalo Cloud cua toi / My Documents (V5_VERIFIED with photo+text verification & idempotency)
         zalo_ok = False
         zalo_exit = 0
         if not skip_zalo and os.path.exists(AUTO_ZALO):
+            if not skip_fb:
+                time.sleep(2.5)  # Đợi Chrome nhả sạch khóa profile sau khi hoàn tất Facebook
             zcmd = [sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]]
             if force:
                 zcmd.append("--force")
