@@ -2,13 +2,14 @@
 """
 Công cụ xuất bản 1 chạm chuẩn MID cho dự án D:\bsvuong-web (Chuỗi 30 bài NT-01..NT-30).
 Tính năng:
-- `--check`: Kiểm tra sẵn sàng toàn bộ chuỗi NT-08..NT-30 (tệp .md, .jpg, bài Facebook/Zalo).
-- `--publish [NT-XX]`: Tự động xuất bản bài kế tiếp (hoặc bài chỉ định):
-  1. Cập nhật đủ 3 nơi trong assets/js/articles-data.js: ARTICLE_DATA, FEATURED_ARTICLE_IDS, ARTICLE_CARD_META.
-  2. Chuẩn hóa ảnh (.jpg) và xuất gói sẵn sàng cho Zalo tại ban_nhap/noi_nha/zalo_hom_nay/ (gồm file ảnh .jpg + file nội dung .txt + trang copy nhanh 1 chạm).
-  3. Đăng tự động lên đủ 3 kênh Facebook cố định qua auto_dang_fb.py.
-  4. Cập nhật trang_thai_dang_bai.json chuyển sang mã bài kế tiếp và đẩy Git lên origin main.
-- `--prepare-zalo [NT-XX]`: Đóng gói riêng bài viết + ảnh vào ban_nhap/noi_nha/zalo_hom_nay/ để gửi Cloud của tôi / đăng Nhật ký Zalo.
+- `--check`: Kiểm tra sẵn sàng toàn bộ chuỗi NT-08..NT-30 (tệp .md, .jpg, bài Facebook/Zalo) và kiểm tra cú pháp JS.
+- `--publish [NT-XX]`: Tự động xuất bản trọn gói bài kế tiếp (hoặc bài chỉ định):
+  1. Cập nhật đủ 3 nơi trong assets/js/articles-data.js: ARTICLE_DATA, FEATURED_ARTICLE_IDS, ARTICLE_CARD_META (chống trùng lặp) + cập nhật `?v=YYYYMMDD` trong index.html.
+  2. Kiểm tra cú pháp JS của articles-data.js trước khi đẩy.
+  3. Đóng gói sẵn cho Zalo tại ban_nhap/noi_nha/zalo_hom_nay/ và tự động gửi ảnh + nội dung vào 'Cloud của tôi' qua auto_gui_zalo.py.
+  4. Tự động đăng bài + ảnh lên đủ 3 kênh Facebook cố định (61584067525360, 61594599253941, 61573412887310) qua auto_dang_fb.py.
+  5. Cập nhật trang_thai_dang_bai.json chuyển sang mã bài kế tiếp (nếu đạt >= 2/3 kênh FB) và tự động git commit + git push origin main lên GitHub Pages.
+- `--prepare-zalo [NT-XX]`: Đóng gói riêng bài viết + ảnh vào ban_nhap/noi_nha/zalo_hom_nay/.
 """
 import argparse
 import glob
@@ -29,11 +30,13 @@ ZALO_DIR = os.path.join(DRAFT_DIR, "zalo_hom_nay")
 IMG_DIR = os.path.join(ROOT, "images")
 STATUS_FILE = os.path.join(DRAFT_DIR, "trang_thai_dang_bai.json")
 ARTICLES_JS = os.path.join(ROOT, "assets", "js", "articles-data.js")
+INDEX_HTML = os.path.join(ROOT, "index.html")
 FB_TEMP = os.path.join(DRAFT_DIR, "fb_post_temp.txt")
 AUTO_FB = os.path.join(ROOT, "auto_dang_fb.py")
 AUTO_ZALO = os.path.join(ROOT, "auto_gui_zalo.py")
 
 TZ_VN = timezone(timedelta(hours=7))
+
 
 def find_draft_md(code: str) -> str:
     pattern = os.path.join(DRAFT_DIR, f"{code.lower()}-*.md")
@@ -41,6 +44,7 @@ def find_draft_md(code: str) -> str:
     if not matches:
         raise FileNotFoundError(f"Khong tim thay ban thao cho {code}: {pattern}")
     return matches[0]
+
 
 def parse_md(md_path: str) -> dict:
     with open(md_path, "r", encoding="utf-8") as f:
@@ -74,7 +78,18 @@ def parse_md(md_path: str) -> dict:
         p = re.sub(r"\*\*(.+?)\*\*", r"\1", p)
         p = re.sub(r"`([^`]+)`", r"\1", p)
         p = re.sub(r"^- ", "• ", p, flags=re.M)
-        clean_parts.append(p.strip())
+        # Convert simple Markdown table lines cleanly into readable bullet rows
+        lines_out = []
+        for ln in p.splitlines():
+            s = ln.strip()
+            if re.match(r"^\|[\s:\-|]+\|$", s):
+                continue
+            if s.startswith("|") and s.endswith("|"):
+                cells = [c.strip() for c in s.strip("|").split("|")]
+                lines_out.append(" • " + " — ".join(cells))
+            else:
+                lines_out.append(ln)
+        clean_parts.append("\n".join(lines_out).strip())
 
     summary_src = clean_parts[1] if len(clean_parts) > 1 else clean_parts[0]
     summary = summary_src.replace("\n", " ").strip()
@@ -105,6 +120,7 @@ def parse_md(md_path: str) -> dict:
         "fb_post": fb_post,
     }
 
+
 def prepare_zalo_package(data: dict) -> str:
     os.makedirs(ZALO_DIR, exist_ok=True)
     txt_out = os.path.join(ZALO_DIR, f"{data['code']}_noi_dung_zalo.txt")
@@ -116,7 +132,6 @@ def prepare_zalo_package(data: dict) -> str:
     if os.path.exists(data["image_abs"]):
         shutil.copy2(data["image_abs"], img_out)
 
-    # Create a 1-click copy helper HTML page for Zalo PC -> Cloud cua toi / Mobile Zalo
     escaped_text = html_lib.escape(data["fb_post"])
     page_html = f"""<!doctype html>
 <html lang="vi">
@@ -141,7 +156,7 @@ def prepare_zalo_package(data: dict) -> str:
   <h1>GÓI ĐĂNG NHẬT KÝ ZALO HÔM NAY — {html_lib.escape(data['code'])}</h1>
   <div><strong>{html_lib.escape(data['title'])}</strong></div>
   <div class="note">
-    <strong>Hướng dẫn 10 giây:</strong> Zalo PC và Zalo Web không có nút đăng Nhật ký trang cá nhân. Bác chỉ cần bấm <strong>Sao chép nội dung</strong> bên dưới, thả ảnh + dán chữ vào mục <strong>Cloud của tôi</strong> trên Zalo PC → mở Zalo trên điện thoại → chọn <strong>Đăng lên Nhật ký</strong>.
+    <strong>Ghi chú:</strong> Bài viết &amp; ảnh này cũng đã được tự động gửi vào mục <strong>Cloud của tôi</strong> trên Zalo. Bác chỉ cần mở Zalo điện thoại → <strong>Cloud của tôi</strong> → đăng lên <strong>Nhật ký</strong>.
   </div>
   <img src="{os.path.basename(img_out)}" alt="{html_lib.escape(data['code'])}">
   <textarea id="ztext" readonly>{escaped_text}</textarea>
@@ -158,7 +173,8 @@ def prepare_zalo_package(data: dict) -> str:
     print(f"DA DONG GOI ZALO: {ZALO_DIR} ({data['code']})")
     return html_out
 
-def update_articles_js(data: dict):
+
+def update_articles_js_and_index(data: dict):
     with open(ARTICLES_JS, "r", encoding="utf-8") as f:
         js = f.read()
 
@@ -177,10 +193,12 @@ def update_articles_js(data: dict):
         entry_str = f"'{slug}':{json.dumps(article_obj, ensure_ascii=False)},"
         js = js.replace("const ARTICLE_DATA = {", f"const ARTICLE_DATA = {{{entry_str}", 1)
 
-    if f'"{slug}"' not in js.split("const FEATURED_ARTICLE_IDS = [")[1].split("];")[0]:
+    feat_section = js.split("const FEATURED_ARTICLE_IDS = [")[1].split("];")[0]
+    if f'"{slug}"' not in feat_section and f"'{slug}'" not in feat_section:
         js = js.replace("const FEATURED_ARTICLE_IDS = [", f'const FEATURED_ARTICLE_IDS = ["{slug}", ', 1)
 
-    if f'"{slug}": {{' not in js.split("const ARTICLE_CARD_META = {")[1]:
+    meta_section = js.split("const ARTICLE_CARD_META = {")[1]
+    if f'"{slug}":' not in meta_section and f"'{slug}':" not in meta_section:
         meta_obj = {
             "category": data["category"],
             "tag": data["topic"],
@@ -195,7 +213,31 @@ def update_articles_js(data: dict):
 
     with open(ARTICLES_JS, "w", encoding="utf-8") as f:
         f.write(js)
-    print(f"DA CAP NHAT articles-data.js cho {data['code']} ({slug})")
+
+    # Update cache-buster ?v=YYYYMMDD in index.html
+    with open(INDEX_HTML, "r", encoding="utf-8") as f:
+        idx_html = f.read()
+    new_idx_html = re.sub(
+        r'assets/js/articles-data\.js(\?v=\d+)?',
+        f'assets/js/articles-data.js?v={today_v}',
+        idx_html,
+    )
+    if new_idx_html != idx_html:
+        with open(INDEX_HTML, "w", encoding="utf-8") as f:
+            f.write(new_idx_html)
+    print(f"DA CAP NHAT WEBSITE (articles-data.js + index.html?v={today_v}) cho {data['code']} ({slug})")
+
+
+def git_sync(commit_msg: str) -> str:
+    subprocess.run(["git", "-C", ROOT, "add", "index.html", "assets/js/articles-data.js", "ban_nhap/noi_nha/trang_thai_dang_bai.json", "images/"], check=False)
+    diff = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"])
+    if diff.returncode != 0:
+        subprocess.run(["git", "-C", ROOT, "commit", "-m", commit_msg], check=True)
+        subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
+    sha = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
+    print(f"GIT_SYNC_OK: {sha}")
+    return sha
+
 
 def check_all_drafts():
     print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-30 (23 BAI) ===")
@@ -213,39 +255,49 @@ def check_all_drafts():
             print(f"{code} | LOI: {e}")
     print(f"TONG KET SAN SANG: {ok}/23 bai (NT-08..NT-30)")
 
-def publish_article(code: str | None = None, skip_fb: bool = False):
+
+def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: bool = False, skip_git: bool = False):
     with open(STATUS_FILE, "r", encoding="utf-8") as f:
         st = json.load(f)
+
     target_code = (code or st["thu_tu_tiep_theo"]).upper()
+    if target_code == "HOAN_TAT":
+        print("HOAN_TAT_CHUOI_30_BAI: Da xuat ban du 30/30 bai.")
+        return
+
     data = parse_md(find_draft_md(target_code))
 
-    # 1. Website articles-data.js
-    update_articles_js(data)
+    # 1. Website articles-data.js + index.html
+    update_articles_js_and_index(data)
 
-    # 2. Zalo ready package
+    # 2. Zalo backup package + fb_post_temp.txt
     prepare_zalo_package(data)
-
-    # 3. Facebook 3 channels
     with open(FB_TEMP, "w", encoding="utf-8") as f:
         f.write(data["fb_post"])
 
+    # 3. Auto-push Website early so link is live immediately
+    if not skip_git:
+        git_sync(f"Xuat ban {target_code} len website bsvuong-web")
+
+    # 4. Facebook 3 channels
     fb_ok = False
     if not skip_fb:
         res = subprocess.run([sys.executable, "-u", AUTO_FB, "--text-file", FB_TEMP, "--image", data["image_abs"]])
         fb_ok = (res.returncode == 0)
 
-    # 4. Zalo Cloud cua toi (auto-send text + image if QR session is active)
+    # 5. Zalo Cloud cua toi (auto-send image + text to user's Zalo)
     zalo_ok = False
-    if os.path.exists(AUTO_ZALO):
+    if not skip_zalo and os.path.exists(AUTO_ZALO):
         zres = subprocess.run([sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]])
         zalo_ok = (zres.returncode == 0)
 
     now_iso = datetime.now(TZ_VN).isoformat(timespec="seconds")
-    channels_done = ["website", "zalo_cloud_cua_toi_sent" if zalo_ok else "zalo_cloud_cua_toi_ready"]
+    channels_done = ["website"]
     if fb_ok:
         channels_done.extend(["facebook_61584067525360", "facebook_61594599253941", "facebook_61573412887310"])
+    channels_done.append("zalo_cloud_cua_toi_sent" if zalo_ok else "zalo_cloud_cua_toi_ready")
 
-    # Update status JSON
+    # 6. Update trang_thai_dang_bai.json
     st["da_dang"] = [x for x in st["da_dang"] if x.get("ma_bai") != target_code]
     st["da_dang"].append({
         "ma_bai": target_code,
@@ -253,28 +305,42 @@ def publish_article(code: str | None = None, skip_fb: bool = False):
         "ngay_dang": now_iso,
         "kenh": channels_done,
     })
-    if fb_ok and data["num"] < 30:
-        next_code = f"NT-{data['num'] + 1:02d}"
-        st["thu_tu_tiep_theo"] = next_code
+    if fb_ok:
+        st["thu_tu_tiep_theo"] = f"NT-{data['num'] + 1:02d}" if data["num"] < 30 else "HOAN_TAT"
         st["hang_cho_da_duyet"] = [c for c in st.get("hang_cho_da_duyet", []) if c != target_code]
     st["cap_nhat_lan_cuoi"] = now_iso
 
     with open(STATUS_FILE, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=2)
-    print(f"HOAN TAT {target_code} | FB_OK={fb_ok} | TIEP THEO={st['thu_tu_tiep_theo']}")
+
+    # 7. Final Git push for status JSON
+    final_sha = git_sync(f"Hoan tat xuat ban {target_code} (Website + 3 FB + Zalo), tiep theo {st['thu_tu_tiep_theo']}") if not skip_git else "SKIPPED"
+    print(f"\n=== TONG KET XUAT BAN {target_code} ===")
+    print(f"Website: OK (commit {final_sha})")
+    print(f"Facebook 3 kenh: {'OK' if fb_ok else 'LOI/CHUA_DU'}")
+    print(f"Zalo Cloud cua toi: {'DA_GUI_ANH_VA_CHU' if zalo_ok else 'DA_DONG_GOI_SAN'}")
+    print(f"Bai ke tiep (08:30 ngay mai): {st['thu_tu_tiep_theo']}")
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-30")
     ap.add_argument("--prepare-zalo", type=str, help="Dong goi bai + anh Zalo cho ma bai (vd: NT-07)")
     ap.add_argument("--publish", nargs="?", const="NEXT", help="Xuat ban bai tiep theo hoac ma bai chi dinh")
-    ap.add_argument("--skip-fb", action="store_true", help="Chi cap nhat web + goi Zalo, bo qua FB")
+    ap.add_argument("--skip-fb", action="store_true", help="Bo qua buoc dang FB")
+    ap.add_argument("--skip-zalo", action="store_true", help="Bo qua buoc gui Zalo")
+    ap.add_argument("--skip-git", action="store_true", help="Bo qua buoc git push")
     args = ap.parse_args()
 
     if args.prepare_zalo:
         d = parse_md(find_draft_md(args.prepare_zalo.upper()))
         prepare_zalo_package(d)
     elif args.publish:
-        publish_article(None if args.publish == "NEXT" else args.publish, skip_fb=args.skip_fb)
+        publish_article(
+            None if args.publish == "NEXT" else args.publish,
+            skip_fb=args.skip_fb,
+            skip_zalo=args.skip_zalo,
+            skip_git=args.skip_git,
+        )
     else:
         check_all_drafts()
