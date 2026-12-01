@@ -76,7 +76,8 @@
         "facebook_61584067525360",
         "facebook_61594599253941",
         "facebook_61573412887310"
-      ]
+      ],
+      "ghi_chu": "Đã đăng bù và xác minh thực tế trên Kênh 2 & Kênh 3 lúc 14:14 ngày 01/12/2026 sau khi khắc phục lỗi pop-up 'Thêm nút Gọi ngay -> Lúc khác'."
     },
     {
       "ma_bai": "NT-07",
@@ -86,8 +87,10 @@
         "website",
         "facebook_61584067525360",
         "facebook_61594599253941",
-        "facebook_61573412887310"
-      ]
+        "facebook_61573412887310",
+        "zalo_cloud_cua_toi_sent"
+      ],
+      "ghi_chu": "Kênh 1 có từ 08:31; Zalo My Documents (Cloud của tôi) đã nhận đủ nội dung + ảnh lúc 10:02; Kênh 2 & Kênh 3 đã đăng bù và xác minh thực tế lúc 14:17 ngày 01/12/2026; đã đồng bộ cache-buster index.html?v=20261201."
     }
   ],
   "hang_cho_da_duyet": [
@@ -95,5 +98,5 @@
     "NT-16", "NT-17", "NT-18", "NT-19", "NT-20", "NT-21", "NT-22", "NT-23",
     "NT-24", "NT-25", "NT-26", "NT-27", "NT-28", "NT-29", "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-01T09:33:00+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-01T14:17:04+07:00"
 }

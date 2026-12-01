@@ -2,5 +2,8 @@ __pycache__/
 *.pyc
 chrome_fb_profile/
 ban_nhap/noi_nha/fb_post_temp.txt
+ban_nhap/noi_nha/fb_result_temp.json
+ban_nhap/noi_nha/publish.lock
+ban_nhap/noi_nha/logs/
 ban_nhap/noi_nha/zalo_hom_nay/
 *.bak_*
