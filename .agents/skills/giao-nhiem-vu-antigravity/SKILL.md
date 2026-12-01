@@ -33,6 +33,7 @@ Mỗi bài viết hợp lệ phải được xử lý và đối chiếu đủ 5
 - Kiểm tra tệp bài viết và ảnh `.jpg` trong thư mục `images/` khớp đường dẫn (ưu tiên định dạng `.jpg` thay cho `.svg` khi đăng Facebook để tránh lỗi tải tệp) trước khi cập nhật `assets/js/articles-data.js` (đủ 3 mục: `ARTICLE_DATA`, `FEATURED_ARTICLE_IDS`, `ARTICLE_CARD_META`), `trang_thai_dang_bai.json` và đẩy Git.
 - Sử dụng công cụ kiểm tra sẵn sàng `python D:\bsvuong-web\xuat_ban_dinh_ky.py --check` và kịch bản đăng 3 kênh Facebook `python -u D:\bsvuong-web\auto_dang_fb.py --text-file ... --image ...` (sử dụng phiên đã lưu tại `D:\bsvuong-web\chrome_fb_profile`).
 - Mọi chuỗi bài mới (như chuỗi `NT-16` đến `NT-30`) phải qua bước kiểm định độc lập 6 tiêu chí (an toàn y khoa & dấu hiệu đỏ cấp cứu, nhất quán MID, giọng văn BS Vương, định danh, chuẩn Unicode NFC/định dạng, khớp ảnh) và chỉ xuất bản sau khi Bác sĩ phê duyệt.
+- **Kỷ luật tự nâng cấp hằng ngày:** Sau mỗi lượt chạy `08:30`, tự động kiểm tra nhật ký `ban_nhap/noi_nha/nhat_ky_van_hanh.log`; nếu phát hiện bất kỳ cảnh báo nhỏ nào (lỗi selector, chậm tải, lỗi định dạng hoặc kho bài còn ≤ 5 bài), chủ động khắc phục ngay và ghi nhận nâng cấp để lần chạy hôm sau trơn tru tuyệt đối.
 - Tôn trọng tuyệt đối nội dung APPROVED & LOCKED; chỉ báo cáo những gì đã kiểm tra và thực thi thực tế.
 
 ## 5. Mẫu báo cáo đầu ra bắt buộc

@@ -32,10 +32,34 @@ STATUS_FILE = os.path.join(DRAFT_DIR, "trang_thai_dang_bai.json")
 ARTICLES_JS = os.path.join(ROOT, "assets", "js", "articles-data.js")
 INDEX_HTML = os.path.join(ROOT, "index.html")
 FB_TEMP = os.path.join(DRAFT_DIR, "fb_post_temp.txt")
+LOG_FILE = os.path.join(DRAFT_DIR, "nhat_ky_van_hanh.log")
+PROFILE_DIR = os.path.join(ROOT, "chrome_fb_profile")
 AUTO_FB = os.path.join(ROOT, "auto_dang_fb.py")
 AUTO_ZALO = os.path.join(ROOT, "auto_gui_zalo.py")
 
 TZ_VN = timezone(timedelta(hours=7))
+
+
+def write_log(msg: str):
+    ts = datetime.now(TZ_VN).strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{ts}] {msg}"
+    print(line)
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+
+def cleanup_chrome_locks():
+    for fname in ("SingletonLock", "SingletonCookie", "SingletonSocket", "lockfile"):
+        p = os.path.join(PROFILE_DIR, fname)
+        if os.path.exists(p):
+            try:
+                os.remove(p)
+                write_log(f"SELF_HEAL: Da don tep khoa Chrome cu ({fname}).")
+            except Exception:
+                pass
 
 
 def find_draft_md(code: str) -> str:
@@ -233,9 +257,11 @@ def git_sync(commit_msg: str) -> str:
     diff = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"])
     if diff.returncode != 0:
         subprocess.run(["git", "-C", ROOT, "commit", "-m", commit_msg], check=True)
-        subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
+    # Safe pull --rebase before push to prevent non-fast-forward conflicts
+    subprocess.run(["git", "-C", ROOT, "pull", "--rebase", "--autostash", "origin", "main"], check=False)
+    subprocess.run(["git", "-C", ROOT, "push", "origin", "main"], check=True)
     sha = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
-    print(f"GIT_SYNC_OK: {sha}")
+    write_log(f"GIT_SYNC_OK: {sha} ({commit_msg})")
     return sha
 
 
@@ -266,6 +292,8 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         return
 
     data = parse_md(find_draft_md(target_code))
+    cleanup_chrome_locks()
+    write_log(f"BAT_DAU_XUAT_BAN: {target_code} - {data['title']}")
 
     # 1. Website articles-data.js + index.html
     update_articles_js_and_index(data)
@@ -315,11 +343,15 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
 
     # 7. Final Git push for status JSON
     final_sha = git_sync(f"Hoan tat xuat ban {target_code} (Website + 3 FB + Zalo), tiep theo {st['thu_tu_tiep_theo']}") if not skip_git else "SKIPPED"
+    remaining = len(st.get("hang_cho_da_duyet", []))
+    write_log(f"HOAN_TAT {target_code} | Web:{final_sha} | FB:{'OK' if fb_ok else 'LOI'} | Zalo:{'SENT' if zalo_ok else 'READY'} | Con lai:{remaining} bai | Ke tiep:{st['thu_tu_tiep_theo']}")
+    if remaining <= 5:
+        write_log(f"CANH_BAO_KHO_BAI: Chi con {remaining} bai trong hang cho — can chuan bi som chuoi bai tiep theo (NT-31..NT-45)!")
     print(f"\n=== TONG KET XUAT BAN {target_code} ===")
     print(f"Website: OK (commit {final_sha})")
     print(f"Facebook 3 kenh: {'OK' if fb_ok else 'LOI/CHUA_DU'}")
     print(f"Zalo Cloud cua toi: {'DA_GUI_ANH_VA_CHU' if zalo_ok else 'DA_DONG_GOI_SAN'}")
-    print(f"Bai ke tiep (08:30 ngay mai): {st['thu_tu_tiep_theo']}")
+    print(f"Bai ke tiep (08:30 ngay mai): {st['thu_tu_tiep_theo']} (Con lai {remaining} bai trong kho)")
 
 
 if __name__ == "__main__":
