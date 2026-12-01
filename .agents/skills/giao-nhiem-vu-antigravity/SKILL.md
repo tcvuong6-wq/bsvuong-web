@@ -15,11 +15,12 @@ description: Điều phối thực thi dứt điểm và đúng thời gian cho 
   4. Tệp/nội dung có nhãn APPROVED & LOCKED hoặc xung đột Git có nguy cơ làm hỏng dữ liệu.
 
 ## 2. Danh sách đích xuất bản cố định
-Mỗi bài viết hợp lệ phải được xử lý và đối chiếu đủ 4 điểm sau:
-1. Website chính thức: https://tcvuong6-wq.github.io/bsvuong-web/ (kho tcvuong6-wq/bsvuong-web).
+Mỗi bài viết hợp lệ phải được xử lý và đối chiếu đủ 5 điểm sau (từ chuỗi 30 bài `NT-01` đến `NT-30` đã `APPROVED & LOCKED`):
+1. Website chính thức: https://tcvuong6-wq.github.io/bsvuong-web/ (kho `tcvuong6-wq/bsvuong-web`).
 2. Facebook Kênh 1 (Trịnh Công Vương): https://www.facebook.com/profile.php?id=61584067525360
 3. Facebook Kênh 2 (Chia sẻ kiến thức Cuộc sống): https://www.facebook.com/profile.php?id=61594599253941
 4. Facebook Kênh 3 (Nha sĩ Vương - Chia sẻ sức khỏe răng miệng): https://www.facebook.com/profile.php?id=61573412887310
+5. Zalo (Nhật ký cá nhân / Zalo OA): Zalo PC và Zalo Web không cung cấp API/nút đăng Nhật ký trang cá nhân; mỗi kỳ chạy phải tự động đóng gói bài + ảnh vào `D:\bsvuong-web\ban_nhap\noi_nha\zalo_hom_nay\` (`dang_zalo_nhanh.html`, ảnh `.jpg`, `.txt`) qua `xuat_ban_dinh_ky.py` để gửi qua Cloud của tôi hoặc đăng trực tiếp nếu sau này nâng cấp Zalo OA API.
 - Cấm tuyệt đối sử dụng đường dẫn cũ https://www.facebook.com/profile_status.
 
 ## 3. Quy tắc mốc giờ và chạy bù khi khởi động lại
@@ -27,9 +28,11 @@ Mỗi bài viết hợp lệ phải được xử lý và đối chiếu đủ 4
 - Nếu đang trong khung giờ chạy hoặc máy/dịch vụ nền vừa khởi động lại bị trễ mốc giờ và bài tiếp theo (thu_tu_tiep_theo) chưa hoàn tất đủ 4 điểm ở Mục 2, tự động chạy bù ngay lập tức.
 - Nếu bài đã xuất bản đủ cả 4 điểm rồi thì không đăng trùng, chỉ xác nhận trạng thái.
 
-## 4. Tiêu chuẩn chuyên môn và đối chiếu dữ liệu
+## 4. Tiêu chuẩn chuyên môn, kỹ thuật xuất bản và đối chiếu dữ liệu
 - Giữ chuẩn chuyên môn và văn phong của BS Trịnh Công Vương (40 năm kinh nghiệm, Nha khoa can thiệp tối thiểu - MID, bảo tồn răng thật, tôn trọng sinh học, điềm đạm, dễ hiểu cho người 35-58 tuổi và đồng nghiệp trẻ).
-- Kiểm tra tệp bài viết và ảnh trong thư mục images khớp đường dẫn trước khi cập nhật trang_thai_dang_bai.json và đẩy Git.
+- Kiểm tra tệp bài viết và ảnh `.jpg` trong thư mục `images/` khớp đường dẫn (ưu tiên định dạng `.jpg` thay cho `.svg` khi đăng Facebook để tránh lỗi tải tệp) trước khi cập nhật `assets/js/articles-data.js` (đủ 3 mục: `ARTICLE_DATA`, `FEATURED_ARTICLE_IDS`, `ARTICLE_CARD_META`), `trang_thai_dang_bai.json` và đẩy Git.
+- Sử dụng công cụ kiểm tra sẵn sàng `python D:\bsvuong-web\xuat_ban_dinh_ky.py --check` và kịch bản đăng 3 kênh Facebook `python -u D:\bsvuong-web\auto_dang_fb.py --text-file ... --image ...` (sử dụng phiên đã lưu tại `D:\bsvuong-web\chrome_fb_profile`).
+- Mọi chuỗi bài mới (như chuỗi `NT-16` đến `NT-30`) phải qua bước kiểm định độc lập 6 tiêu chí (an toàn y khoa & dấu hiệu đỏ cấp cứu, nhất quán MID, giọng văn BS Vương, định danh, chuẩn Unicode NFC/định dạng, khớp ảnh) và chỉ xuất bản sau khi Bác sĩ phê duyệt.
 - Tôn trọng tuyệt đối nội dung APPROVED & LOCKED; chỉ báo cáo những gì đã kiểm tra và thực thi thực tế.
 
 ## 5. Mẫu báo cáo đầu ra bắt buộc
