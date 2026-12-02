@@ -14,7 +14,7 @@
   <text x="60" y="108" fill="#8fd3cc" font-family="Segoe UI, Arial, sans-serif" font-size="20">NaOCl + EDTA · Hoạt hóa siêu âm phá màng sinh học · Kim thoát bên an toàn</text>
 
   <!-- Root Canal with Side-Vented Needle + Swirling Fluid -->
-  <g transform="translate(150,145)">
+  <g transform="translate(120,145) scale(0.86)">
     <path d="M120,10 C190,10 230,60 220,150 L185,430 C178,480 155,500 120,500 C85,500 62,480 55,430 L20,150 C10,60 50,10 120,10 Z" fill="url(#tooth)" stroke="#7cc6c0" stroke-width="4"/>
     <!-- Canal Space -->
     <path d="M88,45 L152,45 L136,445 C132,465 108,465 104,445 Z" fill="#0d4a58"/>
@@ -31,7 +31,7 @@
     <!-- Safe Distance Marker -->
     <line x1="75" y1="355" x2="165" y2="355" stroke="#ffd166" stroke-width="2" stroke-dasharray="6 4"/>
     <line x1="75" y1="455" x2="165" y2="455" stroke="#ff7b72" stroke-width="2" stroke-dasharray="6 4"/>
-    <text x="235" y="405" fill="#ffd166" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Cách chóp 2–3 mm</text>
+    <text x="232" y="405" fill="#ffd166" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Cách chóp 2–3 mm</text>
   </g>
 
   <!-- Right Info Cards -->

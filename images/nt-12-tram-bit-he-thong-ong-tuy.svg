@@ -18,7 +18,7 @@
   <text x="60" y="108" fill="#8fd3cc" font-family="Segoe UI, Arial, sans-serif" font-size="20">Gutta-percha + Sealer sinh học Bioceramic · Khóa kín hai đầu chóp và thân răng</text>
 
   <!-- Tooth with 3D Obturation + Coronal Seal -->
-  <g transform="translate(150,145)">
+  <g transform="translate(155,145) scale(0.86)">
     <path d="M120,10 C190,10 230,60 220,150 L185,430 C178,480 155,500 120,500 C85,500 62,480 55,430 L20,150 C10,60 50,10 120,10 Z" fill="url(#tooth)" stroke="#7cc6c0" stroke-width="4"/>
     <!-- Coronal Composite/Onlay Seal -->
     <path d="M68,20 L172,20 L165,125 L75,125 Z" fill="#48cae4" stroke="#0a3542" stroke-width="3"/>
