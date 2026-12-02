@@ -95,14 +95,15 @@
     {
       "ma_bai": "NT-08",
       "tieu_de": "NT-08: Mở tủy và định vị ống tủy: Giải phẫu, sai sót và phòng ngừa thủng",
-      "ngay_dang": "2026-12-02T08:23:23+07:00",
+      "ngay_dang": "2026-12-02T08:59:00+07:00",
       "kenh": [
         "website",
         "facebook_61584067525360",
         "facebook_61594599253941",
         "facebook_61573412887310",
         "zalo_cloud_cua_toi_sent"
-      ]
+      ],
+      "ghi_chu": "Đã thay ảnh minh họa NT-08 chuẩn giải phẫu vị trí ống tủy DB (Krasner & Rankow, ?v=202612022), xóa bài/tin nhắn ảnh cũ và cập nhật xác minh lại đủ 3/3 kênh Facebook & Zalo Cloud của tôi lúc 08:59 ngày 02/12/2026."
     }
   ],
   "hang_cho_da_duyet": [
@@ -129,5 +130,5 @@
     "NT-29",
     "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-02T08:23:23+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-02T08:59:00+07:00"
 }
