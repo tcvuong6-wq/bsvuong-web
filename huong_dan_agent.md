@@ -5,6 +5,11 @@
 - Phòng khám: Phòng khám Nha khoa Gia đình — Số 15 đường Võ Nguyên Giáp, phường Đức Xuân, tỉnh Thái Nguyên | ĐT: 0912 343 858 | Website: `https://tcvuong6-wq.github.io/bsvuong-web/`.
 - Triết lý chuyên môn: Nha khoa can thiệp tối thiểu (MID) — Tôn trọng sinh học, bảo tồn mô răng thật tối đa.
 - Đối tượng độc giả: Cộng đồng tuổi trung niên (35–58 tuổi) và gia đình.
+- **Tiêu chuẩn bắt buộc vĩnh viễn về hình ảnh minh họa (chỉ đạo 02/12/2026):**
+  1. Đúng tuyệt đối giải phẫu răng – hàm – mặt (đúng số chân răng và hướng chân răng, đúng bản đồ sàn buồng tủy Krasner & Rankow cho `MB1`–`MB2`–`DB`–`P`, cung răng đối xứng không thừa/thiếu răng, đúng giải phẫu tuyến nước bọt và mô nha chu – xương ổ răng).
+  2. Tuân thủ nghiêm ngặt triết lý Nha khoa can thiệp tối thiểu (MID): bảo tồn ngà quanh cổ răng (`PCD`), phục hồi Onlay/Overlay dán dính khít sát không hở bờ/overhang, không vẽ tủy sống trong răng đã nội nha, không dùng hiệu ứng sci-fi/laser giả.
+  3. Chữ trên ảnh là **tiếng Việt có dấu chuẩn**, tương phản cao, tuyệt đối không cắt chữ, đè chữ hay sai chính tả.
+  4. Bắt buộc kiểm định trực quan (`read_file`) 100% từng hình ảnh trước khi xuất bản; ảnh sai phải dựng lại và chuyển bản cũ sang `D:\File_Trung_Lap_Cho_Xoa`.
 - Giọng văn: Ấm áp, điềm đạm, chân thành, truyền nghề dễ hiểu, tuyệt đối không bịa đặt số liệu y khoa.
 
 ## 2. Quy tắc an toàn & Chế độ vận hành tự động
