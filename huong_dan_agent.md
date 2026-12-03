@@ -2,7 +2,7 @@
 
 ## 1. Thông tin định danh & Giọng văn chuẩn
 - Tác giả: Bác sĩ Trịnh Công Vương (40 năm kinh nghiệm lâm sàng).
-- Phòng khám: Phòng khám Nha khoa Gia đình — Số 15 đường Võ Nguyên Giáp, phường Đức Xuân, tỉnh Thái Nguyên | ĐT: 0912 343 858 | Website: `https://tcvuong6-wq.github.io/bsvuong-web/`.
+- Phòng khám: Phòng khám Nha khoa Gia đình — Số 15 đường Võ Nguyên Giáp, phường Đức Xuân, tỉnh Thái Nguyên | ĐT: 0912 343 858 | Zalo OA: **Bác Sỹ Vương - Nha Khoa Và Cuộc Sống** (`https://zalo.me/1715041693785301489`) | Website: `https://tcvuong6-wq.github.io/bsvuong-web/`.
 - Triết lý chuyên môn: Nha khoa can thiệp tối thiểu (MID) — Tôn trọng sinh học, bảo tồn mô răng thật tối đa.
 - Đối tượng độc giả: Cộng đồng tuổi trung niên (35–58 tuổi) và gia đình.
 - **Tiêu chuẩn bắt buộc vĩnh viễn về hình ảnh minh họa (chỉ đạo 02/12/2026):**

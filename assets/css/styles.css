@@ -921,9 +921,53 @@ button, input, select, textarea {
 /* 9. Contact & Appointment */
 .contact-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1.35fr 0.95fr;
   gap: 28px;
-  align-items: start;
+  align-items: stretch;
+}
+.zalo-oa-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.zalo-oa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0068ff;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.zalo-oa-qr {
+  width: 210px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid #d5e4f5;
+  box-shadow: 0 6px 20px rgba(0, 104, 255, 0.1);
+}
+.btn--zalo-oa {
+  background: #0068ff;
+  color: #ffffff !important;
+  border-color: #0068ff;
+}
+.btn--zalo-oa:hover {
+  background: #0052cc;
+  border-color: #0052cc;
 }
 .contact-card, .booking-card {
   background: var(--surface);

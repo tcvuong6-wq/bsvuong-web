@@ -21,6 +21,7 @@ Mỗi bài viết hợp lệ phải được xử lý và đối chiếu đủ 5
 3. Facebook Kênh 2 (Chia sẻ kiến thức Cuộc sống): https://www.facebook.com/profile.php?id=61594599253941
 4. Facebook Kênh 3 (Nha sĩ Vương - Chia sẻ sức khỏe răng miệng): https://www.facebook.com/profile.php?id=61573412887310
 5. Zalo (Nhật ký cá nhân — Phương án 1): Zalo PC và Zalo Web không cung cấp API/nút đăng trực tiếp lên Nhật ký cá nhân; mỗi kỳ chạy `08:30` phải tự động chạy `auto_gui_zalo.py` gửi trọn bộ nội dung + ảnh `.jpg` vào mục **Cloud của tôi** trên Zalo (và lưu dự phòng tại `D:\bsvuong-web\ban_nhap\noi_nha\zalo_hom_nay\`) để Bác sĩ mở điện thoại bấm đăng lên Nhật ký trong 10 giây, an toàn tuyệt đối cho tài khoản Zalo chính (`0912 343 858`).
+6. Zalo Official Account (OA) chính thức (đã duyệt 03/12/2026): **Bác Sỹ Vương - Nha Khoa Và Cuộc Sống** (`OA ID: 1715041693785301489`, đường dẫn `https://zalo.me/1715041693785301489`, mã QR tại `D:\bsvuong-web\images\qr-zalo-oa-bsvuong.jpg`). Sẵn sàng tích hợp đăng bài tự động qua OA Manager (`oa.zalo.me`) hoặc Zalo OA API khi Bác sĩ kích hoạt.
 - Cấm tuyệt đối sử dụng đường dẫn cũ https://www.facebook.com/profile_status.
 
 ## 3. Quy tắc mốc giờ và chạy bù khi khởi động lại
