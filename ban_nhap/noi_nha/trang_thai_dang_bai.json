@@ -5,7 +5,7 @@
     "NT-16_den_NT-30": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt ngày 2026-12-01)"
   },
   "tong_so_bai": 30,
-  "thu_tu_tiep_theo": "NT-09",
+  "thu_tu_tiep_theo": "NT-10",
   "lich_co_dinh": "08:30 sáng hằng ngày (08:00–09:00)",
   "kenh_xuat_ban": [
     "website",
@@ -104,10 +104,24 @@
         "zalo_cloud_cua_toi_sent"
       ],
       "ghi_chu": "Đã thay ảnh minh họa NT-08 chuẩn giải phẫu vị trí ống tủy DB (Krasner & Rankow, ?v=202612022), xóa bài/tin nhắn ảnh cũ và cập nhật xác minh lại đủ 3/3 kênh Facebook & Zalo Cloud của tôi lúc 08:59 ngày 02/12/2026."
+    },
+    {
+      "ma_bai": "NT-09",
+      "tieu_de": "NT-09: Xác định chiều dài làm việc: Máy định vị chóp, X-quang và kiểm soát sai số",
+      "ngay_dang": "2026-12-03T08:35:01+07:00",
+      "kenh": [
+        "website",
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310",
+        "zalo_cloud_cua_toi_ready"
+      ],
+      "kenh_con_thieu": [
+        "zalo_cloud_cua_toi_sent"
+      ]
     }
   ],
   "hang_cho_da_duyet": [
-    "NT-09",
     "NT-10",
     "NT-11",
     "NT-12",
@@ -130,5 +144,5 @@
     "NT-29",
     "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-02T08:59:00+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-03T08:35:01+07:00"
 }
