@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""
+Trình gác lịch chạy bù thông minh cho dự án D:\bsvuong-web (Windows Task Scheduler).
+- Kích hoạt hằng ngày lúc 08:38 (StartWhenAvailable=True) và sau khi đăng nhập Windows 90 giây.
+- Chỉ chạy bù khi:
+  1. Giờ Việt Nam nằm trong khung 08:38 - 22:00.
+  2. Bài hôm nay chưa tồn tại HOẶC chưa đạt đủ 5/5 điểm xuất bản trong trang_thai_dang_bai.json.
+  3. Không có tiến trình publish.lock nào đang chạy song song.
+- Nếu hôm nay đã hoàn tất đủ 5/5 điểm (đã chạy lúc 08:30) -> thoát ngay trong 0.05 giây, không bao giờ đăng trùng.
+"""
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+
+ROOT = r"D:\bsvuong-web"
+sys.path.insert(0, ROOT)
+import xuat_ban_dinh_ky as pub
+
+TZ_VN = timezone(timedelta(hours=7))
+
+
+def main():
+    now = datetime.now(TZ_VN)
+    hhmm = now.hour * 60 + now.minute
+    # Chỉ chạy bù sau 08:36 sáng (nhường mốc 08:30 chính cho sidecar) đến 22:00 tối
+    if hhmm < (8 * 60 + 36) or hhmm > (22 * 60):
+        return
+
+    if not os.path.exists(pub.STATUS_FILE):
+        return
+
+    with open(pub.STATUS_FILE, "r", encoding="utf-8") as f:
+        st = json.load(f)
+
+    if st.get("thu_tu_tiep_theo") == "HOAN_TAT":
+        return
+
+    today_item = pub.find_today_entry(st)
+    if today_item and pub.is_entry_fully_completed(today_item):
+        return
+
+    # Kiểm tra nếu đang có tiến trình xuất bản khác chạy thì dừng an toàn
+    if os.path.exists(pub.LOCK_FILE):
+        try:
+            with open(pub.LOCK_FILE, "r", encoding="utf-8") as lf:
+                old_pid = int(json.load(lf).get("pid", 0))
+            if old_pid and pub._is_pid_alive(old_pid):
+                return
+        except Exception:
+            pass
+
+    reason = (
+        f"chua co bai hom nay ({now.strftime('%Y-%m-%d')})"
+        if not today_item
+        else f"bai {today_item.get('ma_bai')} con thieu kenh {today_item.get('kenh_con_thieu')}"
+    )
+    pub.write_log(f"CATCHUP_TRIGGER: Phat hien {reason} -> tu dong chay xuat_ban_dinh_ky.py --publish.")
+
+    # Ưu tiên python.exe để ghi đầy đủ log vào nhat_ky_van_hanh.log
+    py_exe = sys.executable.replace("pythonw.exe", "python.exe")
+    subprocess.run(
+        [py_exe, "-u", os.path.join(ROOT, "xuat_ban_dinh_ky.py"), "--publish"],
+        cwd=ROOT,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        check=False,
+    )
+
+
+if __name__ == "__main__":
+    main()

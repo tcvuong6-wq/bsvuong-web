@@ -1,19 +1,21 @@
-# ZALO_CLOUD_V5_VERIFIED
+# ZALO_CLOUD_V6_PORT9222_CDP
 r"""
 Kịch bản tự động gửi bài viết + ảnh vào mục 'Cloud của tôi' / 'My Documents' (KEY_NAME_SEND2ME)
-trên Zalo Web (chat.zalo.me) sử dụng chung hồ sơ cố định D:\bsvuong-web\chrome_fb_profile.
+trên Zalo Web (chat.zalo.me).
 
-Nâng cấp V5_VERIFIED (rà soát thực chiến DOM Zalo Web):
-1. Dọn khóa Chrome & retry khởi chạy tối đa 3 lần (chống TargetClosedError).
-2. Nhận diện cả giao diện tiếng Việt ('Cloud của tôi') và tiếng Anh ('My Documents').
-3. CHỐNG GỬI TRÙNG chính xác trong khung chat `#messageView` (không quét nhầm sidebar).
-4. Thứ tự gửi an toàn: ẢNH TRƯỚC -> CHỮ SAU. Nếu ảnh lỗi sẽ dừng ngay không gửi chữ,
-   tránh bẫy 'đã có chữ nhưng thiếu ảnh' khi chạy bù.
-5. XÁC MINH THỰC TẾ gửi ảnh: đếm số lượng ảnh (`div[data-id*='SentMsg_Photo']` & `img[src^='blob:']`)
-   trong `#messageView` trước và sau `set_files` (chờ tối đa 25 giây) để khẳng định ảnh đã gửi thật sự.
-6. XÁC MINH THỰC TẾ gửi chữ: dán + fallback `insert_text`, kiểm tra `#richInput` đã rỗng sau khi nhấn Enter
-   (nếu còn chữ tự bấm nút gửi / Enter lại), và xác minh dấu vân tay xuất hiện trong `#messageView`.
-7. Tự retry tối đa 2 lần cho mỗi bước gửi ảnh/chữ nếu mạng chập chờn; chụp ảnh lỗi vào `ban_nhap/noi_nha/logs/`.
+Nâng cấp V6_PORT9222_CDP (04/12/2026 — chấm dứt vĩnh viễn lỗi xung đột phiên Zalo Web):
+1. Thống nhất dùng DUY NHẤT hồ sơ Zalo Web cố định tại Trạm Điều Khiển Cổng Chrome:
+   - Cổng CDP: 127.0.0.1:9222
+   - Hồ sơ: D:\Antigravity_Control_Center\Chrome_Profiles\Port_9222
+2. Nếu cổng 9222 đang mở (Bác sĩ đang dùng Zalo Web), tự động kết nối CDP dùng chung trực tiếp
+   (KHÔNG đóng trình duyệt, KHÔNG đá phiên, KHÔNG khóa profile).
+3. Nếu cổng 9222 chưa mở, tự khởi chạy Chrome độc lập ngoài Job Object (qua Win32_Process Create)
+   với đúng --remote-debugging-port=9222 và --user-data-dir=...\Port_9222; sau khi xong chỉ đóng
+   đúng tiến trình cổng 9222 nếu kịch bản tự mở (tuyệt đối không đụng các cổng Chrome khác).
+4. Giữ nguyên toàn bộ cơ chế xác minh thực chiến V5_VERIFIED:
+   - Nhận diện cả tiếng Việt ('Cloud của tôi') và tiếng Anh ('My Documents').
+   - Chống gửi trùng chính xác trong #messageView.
+   - Thứ tự an toàn: ẢNH TRƯỚC -> CHỮ SAU, xác minh thực tế số ảnh tăng & dấu vân tay trong #messageView.
 """
 import argparse
 import os
@@ -21,15 +23,24 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-PROFILE_DIR = r"D:\bsvuong-web\chrome_fb_profile"
+CDP_PORT = 9222
+CDP_URL = f"http://127.0.0.1:{CDP_PORT}"
+PROFILE_DIR = r"D:\Antigravity_Control_Center\Chrome_Profiles\Port_9222"
 DEBUG_DIR = r"D:\bsvuong-web\ban_nhap\noi_nha\logs"
 ZALO_URL = "https://chat.zalo.me/"
 TZ_VN = timezone(timedelta(hours=7))
+
+CHROME_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+]
+CHROME_EXE = next((p for p in CHROME_CANDIDATES if os.path.exists(p)), "chrome.exe")
 
 
 def normalize_for_match(text: str) -> str:
@@ -54,47 +65,82 @@ def _extract_fingerprint(post_content: str) -> str:
     return ""
 
 
-def cleanup_profile_locks():
+def is_cdp_open(port: int = CDP_PORT) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def stop_only_port_chrome(port: int = CDP_PORT):
+    """Chỉ đóng đúng tiến trình Chrome của cổng 9222 (tuyệt đối không Stop-Process -Name chrome)."""
     try:
         ps_cmd = (
             "Get-CimInstance Win32_Process | "
-            "Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*chrome_fb_profile*' } | "
+            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }} | "
             "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
         )
         subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(1)
+        time.sleep(1.0)
     except Exception:
         pass
-    for fname in ("SingletonLock", "SingletonCookie", "SingletonSocket", "lockfile"):
-        p = os.path.join(PROFILE_DIR, fname)
-        if os.path.exists(p):
-            try:
-                os.remove(p)
-            except Exception:
-                pass
 
 
-def launch_browser_with_retry(p):
-    last_err = None
-    for attempt in range(1, 4):
-        cleanup_profile_locks()
-        try:
-            return p.chromium.launch_persistent_context(
-                user_data_dir=PROFILE_DIR,
-                channel="chrome",
-                headless=False,
-                permissions=["clipboard-read", "clipboard-write"],
-                args=["--start-maximized", "--disable-notifications", "--profile-directory=Default"],
-            )
-        except Exception as e:
-            last_err = e
-            print(f"  CANH_BAO_ZALO: Khoi chay Chrome lan {attempt}/3 that bai ({e}). Dang thu lai...")
-            time.sleep(2.5)
-    raise last_err
+def ensure_port_9222_running() -> bool:
+    """Trả về True nếu kịch bản tự khởi chạy mới cổng 9222; False nếu cổng 9222 đã mở sẵn."""
+    if is_cdp_open(CDP_PORT):
+        return False
+
+    os.makedirs(PROFILE_DIR, exist_ok=True)
+    # Thử mở qua API Trạm Điều Khiển Cổng Chrome (nếu 8888 đang chạy)
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8888/api/open",
+            data=f'{{"port": {CDP_PORT}}}'.encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=4) as r:
+            if r.status == 200:
+                for _ in range(25):
+                    time.sleep(0.5)
+                    if is_cdp_open(CDP_PORT):
+                        return True
+    except Exception:
+        pass
+
+    # Mở trực tiếp độc lập ngoài Job Object qua Win32_Process Create (chuẩn chống lỗi cổng Windows 11)
+    cmd = (
+        f'"{CHROME_EXE}" --remote-debugging-port={CDP_PORT} '
+        f'--user-data-dir="{PROFILE_DIR}" --no-first-run --no-default-browser-check '
+        f'--disable-notifications {ZALO_URL}'
+    )
+    ps = f"Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{{ CommandLine = '{cmd}' }} | Out-Null"
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=False)
+    for _ in range(30):
+        time.sleep(0.5)
+        if is_cdp_open(CDP_PORT):
+            return True
+    raise RuntimeError(f"Khong khoi chay duoc Chrome cong {CDP_PORT} ({PROFILE_DIR}).")
+
+
+def get_or_open_zalo_page(br):
+    ctx = br.contexts[0] if br.contexts else br.new_context(permissions=["clipboard-read", "clipboard-write"])
+    try:
+        ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://chat.zalo.me")
+    except Exception:
+        pass
+    for pg in ctx.pages:
+        if "chat.zalo.me" in (pg.url or "").lower() or "id.zalo.me" in (pg.url or "").lower():
+            return pg
+    pg = ctx.new_page()
+    pg.goto(ZALO_URL, timeout=60000)
+    return pg
 
 
 def is_logged_in(page) -> bool:
-    url = page.url.lower()
+    url = (page.url or "").lower()
     if "id.zalo.me" in url or "login" in url:
         return False
     selectors = [
@@ -151,7 +197,6 @@ def _get_chat_text(page) -> str:
 
 
 def _count_chat_photos(page) -> tuple[int, int]:
-    """Trả về (số khối tin nhắn ảnh SentMsg_Photo, số thẻ img blob trong #messageView)."""
     try:
         res = page.evaluate("""() => {
             const mv = document.querySelector('#messageView') || document.body;
@@ -182,7 +227,6 @@ def _send_image_on_page(page, image_path: str) -> bool:
             file_chooser.set_files(image_path)
             page.wait_for_timeout(2000)
 
-            # Nếu Zalo bật hộp thoại preview ảnh có nút Gửi thì bấm xác nhận (chỉ trong modal/dialog)
             modal_send = page.locator(
                 "div.zl-modal div[data-translate-inner='STR_SEND'], "
                 "div[role='dialog'] button:has-text('Gửi'), "
@@ -195,7 +239,6 @@ def _send_image_on_page(page, image_path: str) -> bool:
                 except Exception:
                     pass
 
-            # XÁC MINH THỰC TẾ: đợi tối đa 25s đến khi số lượng ảnh trong #messageView tăng lên
             deadline = time.time() + 25
             verified = False
             while time.time() < deadline:
@@ -259,7 +302,6 @@ def _send_text_on_page(page, text_file: str) -> bool:
             page.keyboard.press("Enter")
             page.wait_for_timeout(2500)
 
-            # Nếu ô nhập vẫn còn chữ (Enter bị nuốt bởi preview link hoặc mất focus) -> bấm nút Gửi hoặc Enter lại
             if len((box.inner_text() or "").strip()) > 10:
                 send_btn = page.locator(
                     "div[data-translate-title='STR_SEND'], div[title='Gửi'], div[title='Send'], [data-id='btn_Chat_Send']"
@@ -271,7 +313,6 @@ def _send_text_on_page(page, text_file: str) -> bool:
                     page.keyboard.press("Enter")
                 page.wait_for_timeout(3000)
 
-            # XÁC MINH THỰC TẾ trong khung chat #messageView
             deadline = time.time() + 15
             verified = False
             while time.time() < deadline:
@@ -293,24 +334,31 @@ def _send_text_on_page(page, text_file: str) -> bool:
 
 
 def verify_session_only():
-    with sync_playwright() as p:
-        ctx = launch_browser_with_retry(p)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto(ZALO_URL, timeout=60000)
-        page.wait_for_timeout(5500)
-        ok = is_logged_in(page)
-        cloud_ok = _open_cloud_chat(page) if ok else False
-        photo_ok = False
-        input_ok = False
-        if cloud_ok:
-            photo_ok = page.locator("div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh']").first.is_visible()
-            input_ok = page.locator("#richInput").first.is_visible()
-        ctx.close()
+    launched_by_us = ensure_port_9222_running()
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.connect_over_cdp(CDP_URL)
+            page = get_or_open_zalo_page(br)
+            if "chat.zalo.me" not in (page.url or "").lower():
+                page.goto(ZALO_URL, timeout=60000)
+            page.wait_for_timeout(5000)
+            ok = is_logged_in(page)
+            cloud_ok = _open_cloud_chat(page) if ok else False
+            photo_ok = False
+            input_ok = False
+            if cloud_ok:
+                photo_ok = page.locator("div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh']").first.is_visible()
+                input_ok = page.locator("#richInput").first.is_visible()
+            br.close()
+    finally:
+        if launched_by_us:
+            stop_only_port_chrome(CDP_PORT)
+
     if ok and cloud_ok and photo_ok and input_ok:
-        print("ZALO_SESSION_OK: Phien Zalo Web hop le, mo duoc My Documents/Cloud cua toi, nut gui anh & o nhap chu san sang 100%.")
+        print("ZALO_SESSION_OK: Phien Zalo Web (Port_9222) hop le, mo duoc My Documents/Cloud cua toi, nut gui anh & o nhap chu san sang 100%.")
         sys.exit(0)
     elif not ok:
-        print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web chua dang nhap (can quet ma QR 1 lan).")
+        print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (can quet ma QR 1 lan).")
         sys.exit(2)
     else:
         print(f"LOI_ZALO: cloud_ok={cloud_ok}, photo_ok={photo_ok}, input_ok={input_ok}")
@@ -318,13 +366,14 @@ def verify_session_only():
 
 
 def login_zalo_once(test_text_file: str | None = None, test_image: str | None = None, qr_out: str | None = None):
-    print("Dang mo Zalo Web (chat.zalo.me) de quet ma QR 1 lan duy nhat...")
+    print("Dang mo Zalo Web tren cong co dinh 9222 (Port_9222) de quet ma QR 1 lan duy nhat...")
+    ensure_port_9222_running()
     with sync_playwright() as p:
-        ctx = launch_browser_with_retry(p)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        br = p.chromium.connect_over_cdp(CDP_URL)
+        page = get_or_open_zalo_page(br)
         page.goto(ZALO_URL, timeout=60000)
         page.bring_to_front()
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(4500)
 
         if qr_out and not is_logged_in(page):
             try:
@@ -342,7 +391,7 @@ def login_zalo_once(test_text_file: str | None = None, test_image: str | None = 
         for _ in range(300):
             page.wait_for_timeout(2000)
             if is_logged_in(page):
-                print("DA_DANG_NHAP_ZALO: Phat hien phien Zalo Web thanh cong! Doi 5 giay de luu phien...")
+                print("DA_DANG_NHAP_ZALO: Phat hien phien Zalo Web (Port_9222) thanh cong! Doi 5 giay de luu phien...")
                 page.wait_for_timeout(5000)
                 logged = True
                 break
@@ -354,7 +403,7 @@ def login_zalo_once(test_text_file: str | None = None, test_image: str | None = 
                 if test_text_file:
                     _send_text_on_page(page, test_text_file)
 
-        ctx.close()
+        br.close()
     if logged:
         print("HOAN_TAT_LUU_PHIEN_ZALO")
     else:
@@ -369,50 +418,55 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
         with open(text_file, "r", encoding="utf-8") as f:
             fp = _extract_fingerprint(f.read().strip())
 
-    with sync_playwright() as p:
-        ctx = launch_browser_with_retry(p)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto(ZALO_URL, timeout=60000)
-        page.wait_for_timeout(5500)
-        if not is_logged_in(page):
-            print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web chua dang nhap (can quet ma QR 1 lan).")
-            ctx.close()
-            sys.exit(2)
+    launched_by_us = ensure_port_9222_running()
+    ok_img = False
+    ok_txt = False
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.connect_over_cdp(CDP_URL)
+            page = get_or_open_zalo_page(br)
+            if "chat.zalo.me" not in (page.url or "").lower():
+                page.goto(ZALO_URL, timeout=60000)
+            page.wait_for_timeout(5000)
+            if not is_logged_in(page):
+                print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (can quet ma QR 1 lan).")
+                br.close()
+                sys.exit(2)
 
-        if not _open_cloud_chat(page):
-            ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
-            try:
-                page.screenshot(path=os.path.join(DEBUG_DIR, f"zalo_fail_{ts}.png"))
-            except Exception:
-                pass
-            print("LOI_ZALO: Khong mo duoc muc 'Cloud cua toi' / 'My Documents'.")
-            ctx.close()
-            sys.exit(1)
+            if not _open_cloud_chat(page):
+                ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
+                try:
+                    page.screenshot(path=os.path.join(DEBUG_DIR, f"zalo_fail_{ts}.png"))
+                except Exception:
+                    pass
+                print("LOI_ZALO: Khong mo duoc muc 'Cloud cua toi' / 'My Documents'.")
+                br.close()
+                sys.exit(1)
 
-        # Chống gửi trùng chính xác trong khung tin nhắn #messageView
-        if not force and fp:
-            existing_norm = normalize_for_match(_get_chat_text(page))
-            if fp in existing_norm:
-                print(f"ZALO_DA_CO_SAN (KHONG GUI TRUNG): '{fp}' da ton tai trong #messageView (My Documents / Cloud cua toi).")
-                ctx.close()
-                print("THANH_CONG_ZALO_CLOUD")
-                return
+            if not force and fp:
+                existing_norm = normalize_for_match(_get_chat_text(page))
+                if fp in existing_norm:
+                    print(f"ZALO_DA_CO_SAN (KHONG GUI TRUNG): '{fp}' da ton tai trong #messageView (My Documents / Cloud cua toi).")
+                    br.close()
+                    print("THANH_CONG_ZALO_CLOUD")
+                    return
 
-        # Thứ tự an toàn: GỬI ẢNH TRƯỚC -> GỬI CHỮ SAU (nếu ảnh lỗi sẽ không gửi chữ để lần sau chạy bù sạch sẽ)
-        ok_img = _send_image_on_page(page, image_path) if image_path else True
-        ok_txt = False
-        if ok_img:
-            ok_txt = _send_text_on_page(page, text_file) if text_file else True
-        else:
-            print("DUNG_GUI_CHU_ZALO: Vi buoc gui anh chua thanh cong, giu nguyen de lan chay bu gui tron goi anh + chu.")
+            ok_img = _send_image_on_page(page, image_path) if image_path else True
+            if ok_img:
+                ok_txt = _send_text_on_page(page, text_file) if text_file else True
+            else:
+                print("DUNG_GUI_CHU_ZALO: Vi buoc gui anh chua thanh cong, giu nguyen de lan chay bu gui tron goi anh + chu.")
 
-        if not (ok_img and ok_txt):
-            ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
-            try:
-                page.screenshot(path=os.path.join(DEBUG_DIR, f"zalo_fail_{ts}.png"))
-            except Exception:
-                pass
-        ctx.close()
+            if not (ok_img and ok_txt):
+                ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
+                try:
+                    page.screenshot(path=os.path.join(DEBUG_DIR, f"zalo_fail_{ts}.png"))
+                except Exception:
+                    pass
+            br.close()
+    finally:
+        if launched_by_us:
+            stop_only_port_chrome(CDP_PORT)
 
     if ok_img and ok_txt:
         print("THANH_CONG_ZALO_CLOUD")
@@ -422,8 +476,8 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--login", action="store_true", help="Mo Zalo Web de quet QR 1 lan va luu phien")
-    ap.add_argument("--verify-session", action="store_true", help="Kiem tra phien Zalo Web va DOM nut gui (khong gui tin nhan)")
+    ap.add_argument("--login", action="store_true", help="Mo Zalo Web tren Port_9222 de quet QR 1 lan va luu phien")
+    ap.add_argument("--verify-session", action="store_true", help="Kiem tra phien Zalo Web Port_9222 (khong gui tin nhan)")
     ap.add_argument("--qr-out", type=str, help="Duong dan luu anh chup ma QR")
     ap.add_argument("--text-file", type=str, help="File noi dung bai viet")
     ap.add_argument("--image", type=str, help="File anh minh hoa (.jpg)")
