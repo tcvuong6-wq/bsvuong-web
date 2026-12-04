@@ -117,6 +117,20 @@
         "zalo_cloud_cua_toi_sent"
       ],
       "ghi_chu": "Đã quét QR khôi phục phiên Zalo Web, gửi và xác minh thực tế đủ ảnh + nội dung NT-09 vào Cloud của tôi / My Documents lúc 09:08 ngày 03/12/2026 (hoàn tất 5/5 điểm)."
+    },
+    {
+      "ma_bai": "NT-10",
+      "tieu_de": "NT-10: Tạo hình hệ thống ống tủy: NiTi, glide path, vận động quay và nguy cơ gãy dụng cụ",
+      "ngay_dang": "2026-12-04T08:58:30+07:00",
+      "kenh": [
+        "website"
+      ],
+      "kenh_cho_dang": [
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310"
+      ],
+      "ghi_chu": "Đã xuất bản lên website với ảnh nt-10-tao-hinh-he-thong-ong-tuy.jpg. Chưa mở được trình duyệt Facebook do lỗi hệ thống: conversation is not open in any Hub window."
     }
   ],
   "hang_cho_da_duyet": [
@@ -142,5 +156,5 @@
     "NT-29",
     "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-03T09:08:14+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-04T08:58:30+07:00"
 }
