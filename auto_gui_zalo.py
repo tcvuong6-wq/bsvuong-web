@@ -74,12 +74,19 @@ def is_cdp_open(port: int = CDP_PORT) -> bool:
 
 
 def stop_only_port_chrome(port: int = CDP_PORT):
-    """Chỉ đóng đúng tiến trình Chrome của cổng 9222 (tuyệt đối không Stop-Process -Name chrome)."""
+    """Đóng êm ái (graceful CloseMainWindow -> chờ flush cookie/session -> mới fallback) đúng tiến trình Chrome cổng 9222."""
     try:
         ps_cmd = (
-            "Get-CimInstance Win32_Process | "
-            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }} | "
-            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+            "$procs = Get-CimInstance Win32_Process | "
+            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }}; "
+            "foreach ($p in $procs) { "
+            "  $gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue; "
+            "  if ($gp -and $gp.MainWindowHandle -ne 0) { $gp.CloseMainWindow() | Out-Null } "
+            "}; "
+            "Start-Sleep -Milliseconds 3500; "
+            "$left = Get-CimInstance Win32_Process | "
+            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }}; "
+            "foreach ($p in $left) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }"
         )
         subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0)
@@ -341,6 +348,10 @@ def verify_session_only():
             page = get_or_open_zalo_page(br)
             if "chat.zalo.me" not in (page.url or "").lower():
                 page.goto(ZALO_URL, timeout=60000)
+            try:
+                page.bring_to_front()
+            except Exception:
+                pass
             page.wait_for_timeout(5000)
             ok = is_logged_in(page)
             cloud_ok = _open_cloud_chat(page) if ok else False
@@ -427,6 +438,10 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
             page = get_or_open_zalo_page(br)
             if "chat.zalo.me" not in (page.url or "").lower():
                 page.goto(ZALO_URL, timeout=60000)
+            try:
+                page.bring_to_front()
+            except Exception:
+                pass
             page.wait_for_timeout(5000)
             if not is_logged_in(page):
                 print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (can quet ma QR 1 lan).")

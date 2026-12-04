@@ -12,6 +12,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = r"D:\bsvuong-web"
@@ -21,11 +23,25 @@ import xuat_ban_dinh_ky as pub
 TZ_VN = timezone(timedelta(hours=7))
 
 
+def wait_for_internet(timeout_sec: int = 60) -> bool:
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        for url in ("https://github.com", "https://www.facebook.com"):
+            try:
+                with urllib.request.urlopen(url, timeout=4) as r:
+                    if r.status < 500:
+                        return True
+            except Exception:
+                pass
+        time.sleep(3)
+    return False
+
+
 def main():
     now = datetime.now(TZ_VN)
     hhmm = now.hour * 60 + now.minute
-    # Chỉ chạy bù sau 08:36 sáng (nhường mốc 08:30 chính cho sidecar) đến 22:00 tối
-    if hhmm < (8 * 60 + 36) or hhmm > (22 * 60):
+    # Chỉ chạy bù từ 08:43 sáng (nhường trọn 13 phút cho sidecar 08:30) đến 22:00 tối
+    if hhmm < (8 * 60 + 43) or hhmm > (22 * 60):
         return
 
     if not os.path.exists(pub.STATUS_FILE):
@@ -50,6 +66,10 @@ def main():
                 return
         except Exception:
             pass
+
+    if not wait_for_internet(60):
+        pub.write_log("CATCHUP_SKIP: Chua co ket noi mang sau 60 giay cho. Se thu lai o luot sau.")
+        return
 
     reason = (
         f"chua co bai hom nay ({now.strftime('%Y-%m-%d')})"
