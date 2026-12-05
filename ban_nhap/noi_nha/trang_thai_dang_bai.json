@@ -130,6 +130,20 @@
         "zalo_cloud_cua_toi_sent"
       ],
       "ghi_chu": "Đã nâng cấp auto_gui_zalo.py V6_PORT9222_CDP (dùng chung cổng cố định 9222), cài Windows Task chạy bù BSVuong_Daily_Publish_Catchup, lưu phiên Zalo Web Port_9222 và xác minh gửi đủ ảnh 3D + nội dung NT-10 vào Cloud của tôi lúc 09:18 ngày 04/12/2026 (hoàn tất 5/5 điểm)."
+    },
+    {
+      "ma_bai": "NT-11",
+      "tieu_de": "NT-11: Bơm rửa và khử khuẩn ống tủy: NaOCl, EDTA, hoạt hóa và phòng ngừa tai biến",
+      "ngay_dang": "2026-12-05T10:22:10+07:00",
+      "kenh": [
+        "website"
+      ],
+      "kenh_cho_dang": [
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310"
+      ],
+      "ghi_chu": "Đã xuất bản lên website với ảnh nt-11-bom-rua-va-khu-khuan-ong-tuy.jpg. Chưa mở được trình duyệt Facebook do lỗi hệ thống: conversation is not open in any Hub window."
     }
   ],
   "hang_cho_da_duyet": [
@@ -154,5 +168,5 @@
     "NT-29",
     "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-04T09:18:24+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-05T10:22:10+07:00"
 }
