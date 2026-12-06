@@ -5,14 +5,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 PROFILE_DIR = r"D:\bsvuong-web\chrome_fb_profile"
 COVER_IMG = r"D:\bsvuong-web\images\oa-cover-bsvuong-2026.jpg"
-AVATAR_IMG = r"D:\bsvuong-web\images\oa-avatar-bsvuong-2026.jpg"
+AVATAR_IMG = r"D:\bsvuong-web\images\oa-avatar-logo-bsvuong-2026.jpg"
 INTRO_TEXT = (
     "Phòng khám Nha khoa Gia đình BS CKI Trịnh Công Vương (40 năm kinh nghiệm lâm sàng). "
-    "Chuyên sâu Nha khoa can thiệp tối thiểu (MID), bảo tồn răng thật và chia sẻ kiến thức chăm sóc sức khỏe răng miệng chính thống. "
-    "Địa chỉ: Số 15 đường Võ Nguyên Giáp, Tổ 3A, Phường Đức Xuân, Tỉnh Thái Nguyên. "
-    "Giờ làm việc: 07:00 - 21:00 hằng ngày. "
-    "Hotline & Zalo: 0912 343 858. "
-    "Website: https://tcvuong6-wq.github.io/bsvuong-web/"
+    "Chuyên sâu Nha khoa can thiệp tối thiểu (MID), bảo tồn răng thật và chia sẻ kiến thức răng miệng chính thống. "
+    "ĐC: Số 15 Võ Nguyên Giáp, Tổ 7, P. Đức Xuân, Thái Nguyên. Giờ mở cửa: 07:00 - 21:00."
 )
 
 
@@ -74,8 +71,10 @@ def main():
         desc.fill(INTRO_TEXT)
         page.wait_for_timeout(600)
 
-        page.locator("a:text-is('Cập nhật thông tin'), button:text-is('Cập nhật thông tin')").first.click()
-        page.wait_for_timeout(3500)
+        with page.expect_response(lambda r: "profile/action" in r.url, timeout=60000) as resp_info:
+            page.locator("a:text-is('Cập nhật thông tin'), button:text-is('Cập nhật thông tin')").first.click()
+        print("PHAN_HOI_ZALO:", resp_info.value.status)
+        page.wait_for_timeout(3000)
         print("HOAN_TAT_GUI_DUYET_ANH_OA_CHUAN!")
         ctx.close()
 

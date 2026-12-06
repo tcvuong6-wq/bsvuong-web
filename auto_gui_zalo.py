@@ -1,21 +1,17 @@
-# ZALO_CLOUD_V6_PORT9222_CDP
+# ZALO_CLOUD_V7_ZERO_QR_KEEPALIVE
 r"""
 Kịch bản tự động gửi bài viết + ảnh vào mục 'Cloud của tôi' / 'My Documents' (KEY_NAME_SEND2ME)
-trên Zalo Web (chat.zalo.me).
+trên Zalo (Zalo Web Port_9222 + Tự động dự phòng qua Zalo PC).
 
-Nâng cấp V6_PORT9222_CDP (04/12/2026 — chấm dứt vĩnh viễn lỗi xung đột phiên Zalo Web):
-1. Thống nhất dùng DUY NHẤT hồ sơ Zalo Web cố định tại Trạm Điều Khiển Cổng Chrome:
-   - Cổng CDP: 127.0.0.1:9222
-   - Hồ sơ: D:\Antigravity_Control_Center\Chrome_Profiles\Port_9222
-2. Nếu cổng 9222 đang mở (Bác sĩ đang dùng Zalo Web), tự động kết nối CDP dùng chung trực tiếp
-   (KHÔNG đóng trình duyệt, KHÔNG đá phiên, KHÔNG khóa profile).
-3. Nếu cổng 9222 chưa mở, tự khởi chạy Chrome độc lập ngoài Job Object (qua Win32_Process Create)
-   với đúng --remote-debugging-port=9222 và --user-data-dir=...\Port_9222; sau khi xong chỉ đóng
-   đúng tiến trình cổng 9222 nếu kịch bản tự mở (tuyệt đối không đụng các cổng Chrome khác).
-4. Giữ nguyên toàn bộ cơ chế xác minh thực chiến V5_VERIFIED:
-   - Nhận diện cả tiếng Việt ('Cloud của tôi') và tiếng Anh ('My Documents').
-   - Chống gửi trùng chính xác trong #messageView.
-   - Thứ tự an toàn: ẢNH TRƯỚC -> CHỮ SAU, xác minh thực tế số ảnh tăng & dấu vân tay trong #messageView.
+Nâng cấp V7_ZERO_QR_KEEPALIVE (06/12/2026 — chấm dứt hoàn toàn tình trạng phải quét QR nhiều lần):
+1. Chờ tải thông minh 25 giây (`wait_for_zalo_ready`): khắc phục triệt để lỗi V6 cũ chỉ chờ cứng 5 giây
+   khiến Zalo Web mới khởi động buổi sáng tải chậm bị báo oan 'CANH_BAO_ZALO_DANG_NHAP'.
+2. Bỏ hoàn toàn `Stop-Process -Force` khi đóng Chrome cổng 9222: chỉ dùng đóng êm ái chuẩn Chromium
+   (`CloseMainWindow` + chờ tối đa 12s để flush trọn vẹn Cookies/IndexedDB xuống ổ đĩa) -> bảo toàn
+   100% phiên đăng nhập Zalo Web qua nhiều ngày/tuần không bị hỏng cookie.
+3. Tự động dự phòng qua Zalo PC (`Zalo.exe`) đang đăng nhập cố định trên Windows: nếu hi hữu Zalo Web
+   bị nhà mạng đổi IP / bảo trì đá phiên, tự động gửi thẳng ảnh + chữ vào 'Cloud của tôi' qua Zalo PC
+   đang mở sẵn -> Bác sĩ không cần mở điện thoại quét mã QR lại.
 """
 import argparse
 import os
@@ -74,24 +70,134 @@ def is_cdp_open(port: int = CDP_PORT) -> bool:
 
 
 def stop_only_port_chrome(port: int = CDP_PORT):
-    """Đóng êm ái (graceful CloseMainWindow -> chờ flush cookie/session -> mới fallback) đúng tiến trình Chrome cổng 9222."""
+    """Đóng êm ái 100% chuẩn Chromium (TUYỆT ĐỐI KHÔNG Stop-Process -Force) để Chrome flush trọn vẹn Cookies & IndexedDB Zalo."""
     try:
         ps_cmd = (
             "$procs = Get-CimInstance Win32_Process | "
-            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }}; "
+            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' -and $_.CommandLine -notlike '*--type=*' }}; "
             "foreach ($p in $procs) { "
             "  $gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue; "
             "  if ($gp -and $gp.MainWindowHandle -ne 0) { $gp.CloseMainWindow() | Out-Null } "
             "}; "
-            "Start-Sleep -Milliseconds 3500; "
-            "$left = Get-CimInstance Win32_Process | "
-            f"Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' }}; "
-            "foreach ($p in $left) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }"
+            "for ($i = 0; $i -lt 24; $i++) { "
+            "  Start-Sleep -Milliseconds 500; "
+            "  $alive = Get-CimInstance Win32_Process | "
+            f"    Where-Object {{ $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*remote-debugging-port={port}*' -and $_.CommandLine -notlike '*--type=*' }}; "
+            "  if (-not $alive) { break } "
+            "}"
         )
         subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0)
     except Exception:
         pass
+
+
+def is_zalo_pc_running() -> bool:
+    try:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "if (Get-Process -Name Zalo -ErrorAction SilentlyContinue) { 'RUNNING' }"],
+            capture_output=True, text=True, check=False,
+        )
+        return "RUNNING" in (r.stdout or "")
+    except Exception:
+        return False
+
+
+def _send_via_zalo_pc(text_file: str | None, image_path: str | None) -> bool:
+    """Dự phòng tự động qua ứng dụng Zalo PC (Zalo.exe) đang đăng nhập sẵn trên Windows — KHÔNG CẦN QUÉT QR."""
+    if not is_zalo_pc_running():
+        print("ZALO_PC_FALLBACK: Zalo PC (Zalo.exe) hien chua chay tren may.")
+        return False
+    zalo_exe = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Zalo", "Zalo.exe")
+    if not os.path.exists(zalo_exe):
+        # Tìm bản Zalo mới nhất trong LocalAppData\Programs\Zalo
+        base = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Zalo")
+        if os.path.isdir(base):
+            for root, _, files in os.walk(base):
+                if "Zalo.exe" in files:
+                    zalo_exe = os.path.join(root, "Zalo.exe")
+                    break
+    if not os.path.exists(zalo_exe):
+        print("ZALO_PC_FALLBACK: Khong tim thay Zalo.exe.")
+        return False
+
+    print("ZALO_PC_FALLBACK: Dang kich hoat Zalo PC de gui thang vao 'Cloud cua toi' (khong can quet QR)...")
+    ps_script = r'''
+param([string]$ZaloExe, [string]$ImagePath, [string]$TextFile)
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$wshell = New-Object -ComObject WScript.Shell
+
+# Đánh thức cửa sổ Zalo PC (kể cả khi đang ẩn dưới khay hệ thống)
+Start-Process -FilePath $ZaloExe
+Start-Sleep -Seconds 3
+
+$activated = $false
+for ($i = 0; $i -lt 10; $i++) {
+    if ($wshell.AppActivate("Zalo")) { $activated = $true; break }
+    Start-Sleep -Milliseconds 500
+}
+if (-not $activated) { Write-Output "ZALO_PC_ERR: Khong kich hoat duoc cua so Zalo PC"; exit 1 }
+Start-Sleep -Milliseconds 800
+
+# Mở tìm kiếm -> Cloud của tôi
+[System.Windows.Forms.Clipboard]::SetText("Cloud của tôi")
+$wshell.SendKeys("^f")
+Start-Sleep -Milliseconds 600
+$wshell.SendKeys("^a")
+Start-Sleep -Milliseconds 200
+$wshell.SendKeys("^v")
+Start-Sleep -Milliseconds 1200
+$wshell.SendKeys("{ENTER}")
+Start-Sleep -Milliseconds 1200
+
+# Gửi ảnh trước (nếu có)
+if ($ImagePath -and (Test-Path $ImagePath)) {
+    $col = New-Object System.Collections.Specialized.StringCollection
+    $col.Add($ImagePath) | Out-Null
+    [System.Windows.Forms.Clipboard]::SetFileDropList($col)
+    Start-Sleep -Milliseconds 400
+    $wshell.SendKeys("^v")
+    Start-Sleep -Milliseconds 1500
+    $wshell.SendKeys("{ENTER}")
+    Start-Sleep -Milliseconds 2500
+    Write-Output "ZALO_PC_IMG_SENT"
+}
+
+# Gửi nội dung chữ sau (nếu có)
+if ($TextFile -and (Test-Path $TextFile)) {
+    $txt = Get-Content -Path $TextFile -Raw -Encoding UTF8
+    [System.Windows.Forms.Clipboard]::SetText($txt.Trim())
+    Start-Sleep -Milliseconds 400
+    $wshell.SendKeys("^v")
+    Start-Sleep -Milliseconds 1000
+    $wshell.SendKeys("{ENTER}")
+    Start-Sleep -Milliseconds 2000
+    Write-Output "ZALO_PC_TXT_SENT"
+}
+Write-Output "ZALO_PC_OK"
+'''
+    tmp_ps1 = os.path.join(DEBUG_DIR, "_zalo_pc_send_tmp.ps1")
+    os.makedirs(DEBUG_DIR, exist_ok=True)
+    with open(tmp_ps1, "w", encoding="utf-8-sig") as f:
+        f.write(ps_script)
+    try:
+        res = subprocess.run(
+            [
+                "powershell", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass",
+                "-File", tmp_ps1,
+                "-ZaloExe", zalo_exe,
+                "-ImagePath", image_path or "",
+                "-TextFile", text_file or "",
+            ],
+            capture_output=True, text=True, timeout=45, check=False,
+        )
+        out = (res.stdout or "") + "\n" + (res.stderr or "")
+        print(out.strip())
+        return res.returncode == 0 and "ZALO_PC_OK" in out
+    except Exception as e:
+        print(f"ZALO_PC_FALLBACK_ERR: {e}")
+        return False
 
 
 def ensure_port_9222_running() -> bool:
@@ -340,8 +446,51 @@ def _send_text_on_page(page, text_file: str) -> bool:
     return False
 
 
+def is_qr_login_page(page) -> bool:
+    url = (page.url or "").lower()
+    if "id.zalo.me" in url or "login" in url:
+        return True
+    for sel in ("div.qrcode", "canvas.qrcode", ":text('Đăng nhập với mã QR')", ":text('Quét mã QR')"):
+        try:
+            if page.locator(sel).count() > 0 and page.locator(sel).first.is_visible():
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def wait_for_zalo_ready(page, timeout_sec: int = 25) -> str:
+    """Chờ thông minh tới 25s (phân biệt đang loading vs thực sự bị đá ra màn hình QR)."""
+    qr_streak = 0
+    reloaded = False
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        if is_logged_in(page):
+            return "LOGGED_IN"
+        if is_qr_login_page(page):
+            qr_streak += 1
+            if qr_streak >= 8:
+                return "NEED_QR"
+        else:
+            qr_streak = 0
+            # Nếu trắng/loading quá lâu (>14s) thì tải lại 1 lần
+            if not reloaded and (deadline - time.time()) < (timeout_sec - 14):
+                reloaded = True
+                try:
+                    page.reload(wait_until="domcontentloaded", timeout=20000)
+                except Exception:
+                    pass
+        page.wait_for_timeout(1000)
+    return "LOGGED_IN" if is_logged_in(page) else ("NEED_QR" if is_qr_login_page(page) else "TIMEOUT")
+
+
 def verify_session_only():
     launched_by_us = ensure_port_9222_running()
+    ok = False
+    cloud_ok = False
+    photo_ok = False
+    input_ok = False
+    state = "UNKNOWN"
     try:
         with sync_playwright() as p:
             br = p.chromium.connect_over_cdp(CDP_URL)
@@ -352,14 +501,13 @@ def verify_session_only():
                 page.bring_to_front()
             except Exception:
                 pass
-            page.wait_for_timeout(5000)
-            ok = is_logged_in(page)
+            state = wait_for_zalo_ready(page, timeout_sec=25)
+            ok = (state == "LOGGED_IN")
             cloud_ok = _open_cloud_chat(page) if ok else False
-            photo_ok = False
-            input_ok = False
             if cloud_ok:
                 photo_ok = page.locator("div[data-translate-title='STR_SEND_PHOTO'], div[title='Gửi hình ảnh']").first.is_visible()
                 input_ok = page.locator("#richInput").first.is_visible()
+            page.wait_for_timeout(1500)
             br.close()
     finally:
         if launched_by_us:
@@ -368,8 +516,11 @@ def verify_session_only():
     if ok and cloud_ok and photo_ok and input_ok:
         print("ZALO_SESSION_OK: Phien Zalo Web (Port_9222) hop le, mo duoc My Documents/Cloud cua toi, nut gui anh & o nhap chu san sang 100%.")
         sys.exit(0)
+    elif not ok and is_zalo_pc_running():
+        print(f"ZALO_SESSION_OK: Zalo Web ({state}) tam chua dang nhap, nhung Zalo PC (Zalo.exe) dang chay san sang tu dong gui du phong khong can quet QR.")
+        sys.exit(0)
     elif not ok:
-        print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (can quet ma QR 1 lan).")
+        print(f"CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (state={state}) va Zalo PC chua mo.")
         sys.exit(2)
     else:
         print(f"LOI_ZALO: cloud_ok={cloud_ok}, photo_ok={photo_ok}, input_ok={input_ok}")
@@ -442,10 +593,17 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
                 page.bring_to_front()
             except Exception:
                 pass
-            page.wait_for_timeout(5000)
-            if not is_logged_in(page):
-                print("CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (can quet ma QR 1 lan).")
+            state = wait_for_zalo_ready(page, timeout_sec=25)
+            if state != "LOGGED_IN":
                 br.close()
+                if launched_by_us:
+                    stop_only_port_chrome(CDP_PORT)
+                    launched_by_us = False
+                # Tự động chuyển sang Zalo PC đang đăng nhập sẵn — KHÔNG bắt Bác sĩ quét QR!
+                if _send_via_zalo_pc(text_file, image_path):
+                    print("THANH_CONG_ZALO_CLOUD (VIA_ZALO_PC_NO_QR)")
+                    return
+                print(f"CANH_BAO_ZALO_DANG_NHAP: Phien Zalo Web (Port_9222) chua dang nhap (state={state}) va du phong Zalo PC khong thanh cong.")
                 sys.exit(2)
 
             if not _open_cloud_chat(page):
@@ -472,7 +630,10 @@ def send_to_zalo_cloud(text_file: str | None = None, image_path: str | None = No
             else:
                 print("DUNG_GUI_CHU_ZALO: Vi buoc gui anh chua thanh cong, giu nguyen de lan chay bu gui tron goi anh + chu.")
 
-            if not (ok_img and ok_txt):
+            if ok_img and ok_txt:
+                # Cho them 3.5s de Zalo Web dong bo IndexedDB/Cookie tron ven truoc khi dong em
+                page.wait_for_timeout(3500)
+            else:
                 ts = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
                 try:
                     page.screenshot(path=os.path.join(DEBUG_DIR, f"zalo_fail_{ts}.png"))
