@@ -146,15 +146,12 @@
     {
       "ma_bai": "NT-12",
       "tieu_de": "NT-12: Trám bít hệ thống ống tủy: Gutta-percha, sealer và kỹ thuật trám bít",
-      "ngay_dang": "2026-12-06T08:33:36+07:00",
+      "ngay_dang": "2026-12-06T09:17:02+07:00",
       "kenh": [
         "website",
         "facebook_61584067525360",
         "facebook_61594599253941",
         "facebook_61573412887310",
-        "zalo_cloud_cua_toi_ready"
-      ],
-      "kenh_con_thieu": [
         "zalo_cloud_cua_toi_sent"
       ]
     }
@@ -179,5 +176,5 @@
     "NT-29",
     "NT-30"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-06T08:33:36+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-06T09:17:02+07:00"
 }
