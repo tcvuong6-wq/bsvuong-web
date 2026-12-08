@@ -1,0 +1,50 @@
+[2026-12-01 14:17:30] AUDIT_AND_FIX: Phat hien loi pop-up 'Them nut Goi ngay -> Luc khac' chan dang bai tren Facebook Page (Kenh 2 & Kenh 3) khien NT-06 va NT-07 bi mat tich du V4 bao thanh cong gia. Da nang cap auto_dang_fb.py (V5_VERIFIED), auto_gui_zalo.py (V3_VERIFIED), xuat_ban_dinh_ky.py (V2_VERIFIED + publish.lock), cap nhat index.html?v=20261201, va dang bu xac minh thuc te 100% NT-06 (2/2) & NT-07 (3/3) tren tat ca kenh Facebook. Zalo My Documents (Cloud cua toi) da co san NT-07 tu 10:02.
+[2026-12-01 14:34:50] DA_HOAN_TAT_HOM_NAY: Bai NT-07 da hoan tat du 5/5 diem trong ngay hom nay. Khong dang trung / khong dang bai thu 2 trong ngay.
+[2026-12-02 08:19:51] TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien NT-08 hom nay chua du 5 diem -> chay bu dung bai NT-08.
+[2026-12-02 08:19:51] BAT_DAU_XUAT_BAN: NT-08 - NT-08: Mở tủy và định vị ống tủy: Giải phẫu, sai sót và phòng ngừa thủng
+[2026-12-02 08:19:56] GIT_SYNC_OK: f6b6e2c (Xuat ban NT-08 len website bsvuong-web)
+[2026-12-02 08:23:27] GIT_SYNC_OK: edd9191 (Hoan tat xuat ban NT-08 (Web + 3/3 FB + Zalo:OK), tiep theo NT-09)
+[2026-12-02 08:23:27] KET_QUA NT-08 | Web:edd9191 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:22 bai | Ke tiep:NT-09
+[2026-12-02 08:30:38] DA_HOAN_TAT_HOM_NAY: Bai NT-08 da hoan tat du 5/5 diem trong ngay hom nay. Khong dang trung / khong dang bai thu 2 trong ngay.
+
+[2026-12-02 08:59:00] CAP_NHAT_ANH_NT08: Da xoa bai/tin nhan anh cu sai vi tri ong tuy DB tren 3/3 kenh Facebook & Zalo Cloud cua toi, thay bang anh moi chuan giai phau Krasner & Rankow (?v=202612022), dang lai va xac minh thuc te 100% tren Website + 3/3 Facebook + Zalo Cloud cua toi.
+[2026-12-03 08:30:43] BAT_DAU_XUAT_BAN: NT-09 - NT-09: Xác định chiều dài làm việc: Máy định vị chóp, X-quang và kiểm soát sai số
+[2026-12-03 08:30:48] GIT_SYNC_OK: 26e6448 (Xuat ban NT-09 len website bsvuong-web)
+[2026-12-03 08:35:05] GIT_SYNC_OK: 61c32c4 (Cap nhat mot phan xuat ban NT-09 (Web + 3/3 FB + Zalo:READY), tiep theo NT-10)
+[2026-12-03 08:35:05] KET_QUA NT-09 | Web:61c32c4 | FB:3/3 (thieu:[]) | Zalo:READY | Con lai:21 bai | Ke tiep:NT-10
+[2026-12-03 09:08:14] ZALO_LOGIN_AND_SENT_OK: Da quet QR khoi phuc phien Zalo Web, gui va xac minh thanh cong anh + noi dung NT-09 vao Cloud cua toi / My Documents. Hoan tat 5/5 diem xuat ban cho NT-09.
+[2026-12-04 08:59:31] TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien NT-10 hom nay chua du 5 diem -> chay bu dung bai NT-10.
+[2026-12-04 08:59:31] BAT_DAU_XUAT_BAN: NT-10 - NT-10: Tạo hình hệ thống ống tủy: NiTi, glide path, vận động quay và nguy cơ gãy dụng cụ
+[2026-12-04 08:59:38] GIT_SYNC_OK: 68b256c (Xuat ban NT-10 len website bsvuong-web)
+[2026-12-04 09:03:31] GIT_SYNC_OK: 1fbcc0b (Cap nhat mot phan xuat ban NT-10 (Web + 3/3 FB + Zalo:READY), tiep theo NT-11)
+[2026-12-04 09:03:31] KET_QUA NT-10 | Web:1fbcc0b | FB:3/3 (thieu:[]) | Zalo:READY | Con lai:20 bai | Ke tiep:NT-11
+[2026-12-04 09:18:24] ZALO_PORT9222_UPGRADE_OK: Da nang cap auto_gui_zalo.py sang V6_PORT9222_CDP, luu vinh vien phien Zalo Web tren cong 9222, gui va xac minh thanh cong anh 3D + noi dung NT-10 vao Cloud cua toi. Hoan tat 5/5 diem cho NT-10.
+[2026-12-05 10:22:42] TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien NT-11 hom nay chua du 5 diem -> chay bu dung bai NT-11.
+[2026-12-05 10:22:42] BAT_DAU_XUAT_BAN: NT-11 - NT-11: Bơm rửa và khử khuẩn ống tủy: NaOCl, EDTA, hoạt hóa và phòng ngừa tai biến
+[2026-12-05 10:22:47] GIT_SYNC_OK: 8b5f380 (Xuat ban NT-11 len website bsvuong-web)
+[2026-12-05 10:26:49] GIT_SYNC_OK: 7b07900 (Hoan tat xuat ban NT-11 (Web + 3/3 FB + Zalo:OK), tiep theo NT-12)
+[2026-12-05 10:26:49] KET_QUA NT-11 | Web:7b07900 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:19 bai | Ke tiep:NT-12
+[2026-12-06 08:30:17] BAT_DAU_XUAT_BAN: NT-12 - NT-12: Trám bít hệ thống ống tủy: Gutta-percha, sealer và kỹ thuật trám bít
+[2026-12-06 08:30:24] GIT_SYNC_OK: 51b78dd (Xuat ban NT-12 len website bsvuong-web)
+[2026-12-06 08:33:40] GIT_SYNC_OK: fb093e9 (Cap nhat mot phan xuat ban NT-12 (Web + 3/3 FB + Zalo:READY), tiep theo NT-13)
+[2026-12-06 08:33:40] KET_QUA NT-12 | Web:fb093e9 | FB:3/3 (thieu:[]) | Zalo:READY | Con lai:18 bai | Ke tiep:NT-13
+[2026-12-06 09:15:15] TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien NT-12 hom nay chua du 5 diem -> chay bu dung bai NT-12.
+[2026-12-06 09:15:15] BAT_DAU_XUAT_BAN: NT-12 - NT-12: Trám bít hệ thống ống tủy: Gutta-percha, sealer và kỹ thuật trám bít
+[2026-12-06 09:15:19] GIT_SYNC_OK: fb093e9 (Xuat ban NT-12 len website bsvuong-web)
+[2026-12-06 09:17:06] GIT_SYNC_OK: ead0674 (Hoan tat xuat ban NT-12 (Web + 3/3 FB + Zalo:OK), tiep theo NT-13)
+[2026-12-06 09:17:06] KET_QUA NT-12 | Web:ead0674 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:18 bai | Ke tiep:NT-13
+[2026-12-07 08:30:13] BAT_DAU_XUAT_BAN: NT-13 - NT-13: Nội nha lại – Retreatment: Nguyên nhân thất bại, chỉ định và tiên lượng
+[2026-12-07 08:30:23] GIT_SYNC_OK: 3329249 (Xuat ban NT-13 len website bsvuong-web)
+[2026-12-07 08:30:24] CHONG_CHONG_CHEO: Dang co tien trinh xuat ban khac chay (PID=24368). Dung an toan.
+[2026-12-07 08:34:38] GIT_SYNC_OK: 4b1ed68 (Hoan tat xuat ban NT-13 (Web + 3/3 FB + Zalo:OK), tiep theo NT-14)
+[2026-12-07 08:34:38] KET_QUA NT-13 | Web:4b1ed68 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:17 bai | Ke tiep:NT-14
+[2026-12-08 08:30:23] BAT_DAU_XUAT_BAN: NT-14 - NT-14: Răng nứt và tổn thương nội nha – nha chu: Chẩn đoán phân biệt và khả năng bảo tồn
+[2026-12-08 08:30:28] GIT_SYNC_OK: bf790bc (Xuat ban NT-14 len website bsvuong-web)
+[2026-12-08 08:36:25] GIT_SYNC_OK: 9bf308b (Cap nhat mot phan xuat ban NT-14 (Web + 2/3 FB + Zalo:OK), tiep theo NT-14)
+[2026-12-08 08:36:25] KET_QUA NT-14 | Web:9bf308b | FB:2/3 (thieu:['facebook_61584067525360']) | Zalo:SENT | Con lai:17 bai | Ke tiep:NT-14
+[2026-12-08 10:21:44] TU_DONG_CHAY_BU_TRONG_NGAY: Phat hien NT-14 hom nay chua du 5 diem -> chay bu dung bai NT-14.
+[2026-12-08 10:21:44] BAT_DAU_XUAT_BAN: NT-14 - NT-14: Răng nứt và tổn thương nội nha – nha chu: Chẩn đoán phân biệt và khả năng bảo tồn
+[2026-12-08 10:21:48] GIT_SYNC_OK: 9bf308b (Xuat ban NT-14 len website bsvuong-web)
+[2026-12-08 10:23:25] GIT_SYNC_OK: 93969eb (Hoan tat xuat ban NT-14 (Web + 3/3 FB + Zalo:OK), tiep theo NT-15)
+[2026-12-08 10:23:25] KET_QUA NT-14 | Web:93969eb | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:16 bai | Ke tiep:NT-15
+[2026-12-08 11:13:45] CAP_NHAT_ANH_NT14: Da sua anh 3D NT-14 chuan gioi han cuong rang (?v=202612082), xoa 2 bai trung Kenh 1 + 1 bai cu Kenh 2 + 1 bai cu Kenh 3, dang lai va xac minh 100% tren Website, 3/3 Facebook va Zalo Cloud cua toi.
