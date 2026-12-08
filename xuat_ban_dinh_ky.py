@@ -178,6 +178,25 @@ def parse_md(md_path: str) -> dict:
         "du-phong": "NHA KHOA DỰ PHÒNG MID",
     }
 
+    # Xây dựng bản toàn văn chuyên môn đầy đủ cho Zalo (phục vụ cả cô bác và đồng nghiệp trẻ)
+    zalo_sections = []
+    for idx_p, part in enumerate(clean_parts):
+        if idx_p == 0 and ("Mã bài:" in part or "Ảnh minh họa:" in part):
+            continue
+        zp = re.sub(r"\*(.+?)\*", r"\1", part)
+        zalo_sections.append(zp.strip())
+    zalo_post = (
+        f"🦷 {title}\n\n"
+        f"Chuyên mục: {topic}\n"
+        f"Tác giả: Bác sĩ Trịnh Công Vương (40 năm kinh nghiệm lâm sàng)\n\n"
+        + "\n\n".join(zalo_sections)
+        + "\n\n📍 Phòng khám Nha khoa Gia đình — BS Trịnh Công Vương\n"
+        "🏠 Số 15 đường Võ Nguyên Giáp, phường Đức Xuân, tỉnh Thái Nguyên\n"
+        "📞 Hotline & Zalo: 0912 343 858\n"
+        "🌐 Đọc bài đầy đủ trên Website: https://tcvuong6-wq.github.io/bsvuong-web/\n"
+        "💬 Zalo OA chính thức: https://zalo.me/1715041693785301489"
+    ).strip()
+
     return {
         "code": code,
         "num": num,
@@ -191,6 +210,7 @@ def parse_md(md_path: str) -> dict:
         "parts": clean_parts,
         "summary": summary,
         "fb_post": fb_post,
+        "zalo_post": zalo_post,
     }
 
 
@@ -253,12 +273,13 @@ def prepare_zalo_package(data: dict) -> str:
     img_out = os.path.join(ZALO_DIR, os.path.basename(data["image_abs"]))
     html_out = os.path.join(ZALO_DIR, "dang_zalo_nhanh.html")
 
+    zalo_body = data.get("zalo_post") or data["fb_post"]
     with open(txt_out, "w", encoding="utf-8") as f:
-        f.write(data["fb_post"] + "\n")
+        f.write(zalo_body + "\n")
     if os.path.exists(data["image_abs"]):
         shutil.copy2(data["image_abs"], img_out)
 
-    escaped_text = html_lib.escape(data["fb_post"])
+    escaped_text = html_lib.escape(zalo_body)
     page_html = f"""<!doctype html>
 <html lang="vi">
 <head>
@@ -271,7 +292,7 @@ def prepare_zalo_package(data: dict) -> str:
   h1 {{ margin:0 0 8px; color:#0068ff; font-size:1.45rem; }}
   .note {{ background:#eef5ff; border-left:4px solid #0068ff; padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0 18px; font-size:.95rem; }}
   img {{ width:100%; border-radius:12px; border:1px solid #d7e4eb; margin-bottom:16px; display:block; }}
-  textarea {{ width:100%; min-height:260px; font:15.5px/1.6 'Segoe UI',Arial,sans-serif; padding:14px; border-radius:12px; border:1.5px solid #b8d0de; box-sizing:border-box; }}
+  textarea {{ width:100%; min-height:480px; font:15.5px/1.6 'Segoe UI',Arial,sans-serif; padding:14px; border-radius:12px; border:1.5px solid #b8d0de; box-sizing:border-box; }}
   .btn {{ display:inline-block; background:#0068ff; color:#fff; border:none; padding:12px 22px; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:12px; }}
   .btn:hover {{ background:#0052cc; }}
   .ok {{ color:#0a7d52; font-weight:700; margin-left:12px; }}
@@ -296,8 +317,8 @@ def prepare_zalo_package(data: dict) -> str:
     with open(html_out, "w", encoding="utf-8") as f:
         f.write(page_html)
 
-    print(f"DA DONG GOI ZALO: {ZALO_DIR} ({data['code']})")
-    return html_out
+    print(f"DA DONG GOI ZALO (TOAN VAN CHUYEN MON): {ZALO_DIR} ({data['code']})")
+    return txt_out
 
 
 def update_articles_js_and_index(data: dict):
@@ -504,8 +525,8 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         # 1. Website articles-data.js (V8 verified) + index.html?v=YYYYMMDD
         update_articles_js_and_index(data)
 
-        # 2. Zalo backup package + fb_post_temp.txt
-        prepare_zalo_package(data)
+        # 2. Zalo backup package (toan van chuyen mon) + fb_post_temp.txt (ban ngan ~200 tu)
+        zalo_txt_out = prepare_zalo_package(data)
         with open(FB_TEMP, "w", encoding="utf-8") as f:
             f.write(data["fb_post"])
 
@@ -545,7 +566,7 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         if not skip_zalo and os.path.exists(AUTO_ZALO):
             if not skip_fb:
                 time.sleep(2.5)  # Đợi Chrome nhả sạch khóa profile sau khi hoàn tất Facebook
-            zcmd = [sys.executable, "-u", AUTO_ZALO, "--text-file", FB_TEMP, "--image", data["image_abs"]]
+            zcmd = [sys.executable, "-u", AUTO_ZALO, "--text-file", zalo_txt_out, "--image", data["image_abs"]]
             if force:
                 zcmd.append("--force")
             zres = subprocess.run(zcmd)
