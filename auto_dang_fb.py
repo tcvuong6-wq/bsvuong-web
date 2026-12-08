@@ -521,6 +521,24 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                             page.screenshot(path=fail_shot)
                         except Exception:
                             pass
+                        if closed:
+                            # Hop thoai soan bai da dong sau khi bam Dang -> tranh tuyet doi dang trung Lan 2!
+                            print(f"  CHONG_DANG_TRUNG: Hop thoai da dong sau khi bam Dang tai {name}. Doi them 15s kiem chung lan cuoi, KHONG dang lan 2...")
+                            page.wait_for_timeout(15000)
+                            if check_post_exists_on_timeline(page, url, fingerprint, reload_page=True):
+                                ok_shot = os.path.join(DEBUG_DIR, f"fb_ok_k{idx_str}_{ts_day}_late.png")
+                                try:
+                                    page.screenshot(path=ok_shot)
+                                except Exception:
+                                    pass
+                                print(f"THANH_CONG (XAC MINH MUON TREN TRANG): {name}")
+                                results.append(f"{name}: Thanh cong (da xac minh)")
+                                status_val = "ok"
+                                success_count += 1
+                                posted = True
+                                break
+                            print(f"  DUNG_AN_TOAN_CHONG_TRUNG tai {name}: Khong tu dong dang lan 2 de tranh trung bai (shot={fail_shot}).")
+                            break
                         raise RuntimeError(
                             f"Khong xac minh thay bai viet tren dong thoi gian sau khi bam Dang (dialog_closed={closed}, shot={fail_shot})"
                         )
