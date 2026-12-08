@@ -26,7 +26,8 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-sys.stdout.reconfigure(encoding="utf-8")
+if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = r"D:\bsvuong-web"
 DRAFT_DIR = os.path.join(ROOT, "ban_nhap", "noi_nha")

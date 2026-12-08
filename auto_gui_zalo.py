@@ -23,7 +23,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8")
+if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 CDP_PORT = 9222
 CDP_URL = f"http://127.0.0.1:{CDP_PORT}"

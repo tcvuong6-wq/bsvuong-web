@@ -1,4 +1,4 @@
-# V6_BULLETPROOF
+# V6.1_SCROLL_PROOF
 r"""
 Kịch bản tự động đăng bài + ảnh lên 3 kênh Facebook cố định của Nha khoa BS Trịnh Công Vương
 qua Chrome cục bộ (D:\bsvuong-web\chrome_fb_profile), đạt chuẩn chống lỗi tuyệt đối (V6_BULLETPROOF).
@@ -24,7 +24,8 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-sys.stdout.reconfigure(encoding="utf-8")
+if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 try:
     from playwright.sync_api import sync_playwright
@@ -128,14 +129,18 @@ def check_post_exists_on_timeline(page, url: str, fingerprint: str, reload_page:
         return False
     if reload_page:
         page.goto(url, timeout=60000)
-        page.wait_for_timeout(4500)
-    page.mouse.wheel(0, 750)
-    page.wait_for_timeout(2500)
-    if fingerprint in normalize_for_match(page.inner_text("body") or ""):
-        return True
-    page.mouse.wheel(0, 950)
-    page.wait_for_timeout(2000)
-    return fingerprint in normalize_for_match(page.inner_text("body") or "")
+        page.wait_for_timeout(5000)
+    # Kiem tra ngay dau trang + cuon sau qua 4 nac (toi 3800px) bang window.scrollTo
+    # de luon vuot qua khoi 'Ban be' / 'Bai viet da ghim' tren Kenh 1 (Che do chuyen nghiep)
+    for y_pos in (0, 900, 1800, 2800, 3800):
+        try:
+            page.evaluate(f"window.scrollTo(0, {y_pos})")
+        except Exception:
+            page.mouse.wheel(0, 900)
+        page.wait_for_timeout(2000 if y_pos > 0 else 1000)
+        if fingerprint in normalize_for_match(page.inner_text("body") or ""):
+            return True
+    return False
 
 
 def login_mode():
@@ -490,12 +495,12 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                     page.wait_for_timeout(4000)
 
                     verified = False
-                    for v_try in range(1, 3):
+                    for v_try, wait_s in ((1, 6), (2, 8), (3, 10)):
                         if check_post_exists_on_timeline(page, url, fingerprint, reload_page=True):
                             verified = True
                             break
-                        print(f"  Chua thay bai sau lan kiem chung {v_try}/2 -> doi 5 giay thu lai...")
-                        page.wait_for_timeout(5000)
+                        print(f"  Chua thay bai sau lan kiem chung {v_try}/3 -> doi {wait_s} giay thu lai...")
+                        page.wait_for_timeout(wait_s * 1000)
 
                     ts_day = datetime.now(TZ_VN).strftime("%Y%m%d_%H%M%S")
                     if verified:
