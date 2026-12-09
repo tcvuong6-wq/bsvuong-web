@@ -49,3 +49,9 @@
 [2026-12-08 10:23:25] KET_QUA NT-14 | Web:93969eb | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:16 bai | Ke tiep:NT-15
 [2026-12-08 11:13:45] CAP_NHAT_ANH_NT14: Da sua anh 3D NT-14 chuan gioi han cuong rang (?v=202612082), xoa 2 bai trung Kenh 1 + 1 bai cu Kenh 2 + 1 bai cu Kenh 3, dang lai va xac minh 100% tren Website, 3/3 Facebook va Zalo Cloud cua toi.
 [2026-12-08 11:42:10] ZALO_FULL_NT14: Da gui va xac minh 6/6 muc toan van chuyen mon bai NT-14 (4153 ky tu, khong cat chu) kem anh 3D chuan cuong rang vao Zalo Cloud cua toi (Port_9222) va dang_zalo_nhanh.html; kiem tra Zalo OA Port_9226 (muc Noi dung yeu cau nang cap goi).
+[2026-12-09 09:34:29] CATCHUP_TRIGGER: Phat hien chua co bai hom nay (2026-12-09) -> tu dong chay xuat_ban_dinh_ky.py --publish.
+[2026-12-09 09:34:29] BAT_DAU_XUAT_BAN: NT-15 - NT-15: Đánh giá kết quả điều trị Nội nha: Lành thương, theo dõi và tiêu chí thành công
+[2026-12-09 09:34:38] GIT_SYNC_OK: be658e2 (Xuat ban NT-15 len website bsvuong-web)
+[2026-12-09 09:39:35] GIT_SYNC_OK: 85b0378 (Hoan tat xuat ban NT-15 (Web + 3/3 FB + Zalo:OK), tiep theo NT-16)
+[2026-12-09 09:39:35] KET_QUA NT-15 | Web:85b0378 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:15 bai | Ke tiep:NT-16
+[2026-12-09 10:01:30] AUDIT_UPGRADE_MID: Da kiem dinh 100% 16 anh NT-15..NT-30; cach ly 6 anh cu loi giai phau/thieu chu/sci-fi (NT-16, NT-17, NT-18, NT-19, NT-20, NT-22) sang D:\File_Trung_Lap_Cho_Xoa\anh_cu_20261209; dung lai va kiem dinh truc quan 100% 6 anh moi chuan giai phau RHM & triet ly MID; sua loi loc ky tu * in nghieng va dong 'Anh minh hoa:' trong xuat_ban_dinh_ky.py va lam sach NT-15 tren articles-data.js (?v=202612092).

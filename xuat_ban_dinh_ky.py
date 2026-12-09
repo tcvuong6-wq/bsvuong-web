@@ -150,11 +150,14 @@ def parse_md(md_path: str) -> dict:
     for part in raw_parts:
         p = re.sub(r"^#{1,3}\s+", "", part, flags=re.M)
         p = re.sub(r"\*\*(.+?)\*\*", r"\1", p)
+        p = re.sub(r"\*(.+?)\*", r"\1", p)
         p = re.sub(r"`([^`]+)`", r"\1", p)
         p = re.sub(r"^- ", "• ", p, flags=re.M)
         lines_out = []
         for ln in p.splitlines():
             s = ln.strip()
+            if s.startswith("Ảnh minh họa:"):
+                continue
             if re.match(r"^\|[\s:\-|]+\|$", s):
                 continue
             if s.startswith("|") and s.endswith("|"):
