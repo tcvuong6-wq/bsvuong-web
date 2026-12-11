@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Trình gác lịch chạy bù thông minh cho dự án D:\bsvuong-web (Windows Task Scheduler).
-- Kích hoạt hằng ngày lúc 08:38 (StartWhenAvailable=True) và sau khi đăng nhập Windows 90 giây.
-- Chỉ chạy bù khi:
-  1. Giờ Việt Nam nằm trong khung 08:38 - 22:00.
+Trình gác lịch chạy đúng giờ & chạy bù thông minh cho dự án D:\bsvuong-web (Windows Task Scheduler).
+- Kích hoạt hằng ngày lúc 08:31:30 (tự đăng ngay nếu Antigravity chưa mở lúc 08:30), 08:45:00, 09:30:00
+  (StartWhenAvailable=True) và sau khi đăng nhập Windows 90 giây.
+- Chỉ chạy khi:
+  1. Giờ Việt Nam nằm trong khung 08:31 - 22:00.
   2. Bài hôm nay chưa tồn tại HOẶC chưa đạt đủ 5/5 điểm xuất bản trong trang_thai_dang_bai.json.
   3. Không có tiến trình publish.lock nào đang chạy song song.
 - Nếu hôm nay đã hoàn tất đủ 5/5 điểm (đã chạy lúc 08:30) -> thoát ngay trong 0.05 giây, không bao giờ đăng trùng.
@@ -40,8 +41,8 @@ def wait_for_internet(timeout_sec: int = 60) -> bool:
 def main():
     now = datetime.now(TZ_VN)
     hhmm = now.hour * 60 + now.minute
-    # Chỉ chạy bù từ 08:43 sáng (nhường trọn 13 phút cho sidecar 08:30) đến 22:00 tối
-    if hhmm < (8 * 60 + 43) or hhmm > (22 * 60):
+    # Chỉ chạy từ 08:31 sáng (nhường 60-90 giây cho sidecar 08:30 khởi chạy & đặt publish.lock) đến 22:00 tối
+    if hhmm < (8 * 60 + 31) or hhmm > (22 * 60):
         return
 
     if not os.path.exists(pub.STATUS_FILE):
