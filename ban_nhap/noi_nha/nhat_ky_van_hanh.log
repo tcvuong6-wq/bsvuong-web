@@ -55,3 +55,18 @@
 [2026-12-09 09:39:35] GIT_SYNC_OK: 85b0378 (Hoan tat xuat ban NT-15 (Web + 3/3 FB + Zalo:OK), tiep theo NT-16)
 [2026-12-09 09:39:35] KET_QUA NT-15 | Web:85b0378 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:15 bai | Ke tiep:NT-16
 [2026-12-09 10:01:30] AUDIT_UPGRADE_MID: Da kiem dinh 100% 16 anh NT-15..NT-30; cach ly 6 anh cu loi giai phau/thieu chu/sci-fi (NT-16, NT-17, NT-18, NT-19, NT-20, NT-22) sang D:\File_Trung_Lap_Cho_Xoa\anh_cu_20261209; dung lai va kiem dinh truc quan 100% 6 anh moi chuan giai phau RHM & triet ly MID; sua loi loc ky tu * in nghieng va dong 'Anh minh hoa:' trong xuat_ban_dinh_ky.py va lam sach NT-15 tren articles-data.js (?v=202612092).
+[2026-12-10 08:30:17] BAT_DAU_XUAT_BAN: NT-16 - NT-16: Phục hồi răng sau điều trị nội nha: Khi nào trám dán, khi nào làm Onlay/Overlay hay chụp sứ?
+[2026-12-10 08:30:22] GIT_SYNC_OK: 97f2c0a (Xuat ban NT-16 len website bsvuong-web)
+[2026-12-10 08:34:29] GIT_SYNC_OK: fd9a288 (Hoan tat xuat ban NT-16 (Web + 3/3 FB + Zalo:OK), tiep theo NT-17)
+[2026-12-10 08:34:29] KET_QUA NT-16 | Web:fd9a288 | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:14 bai | Ke tiep:NT-17
+[2026-12-11 08:43:22] BAT_DAU_XUAT_BAN: NT-17 - NT-17: Cấp cứu răng bị rơi khỏi ổ răng do chấn thương: 30 phút vàng và cách bảo quản đúng
+[2026-12-11 08:43:30] GIT_SYNC_OK: e10c2a3 (Xuat ban NT-17 len website bsvuong-web)
+[2026-12-11 08:47:30] GIT_SYNC_OK: 4af13ab (Hoan tat xuat ban NT-17 (Web + 3/3 FB + Zalo:OK), tiep theo NT-18)
+[2026-12-11 08:47:30] KET_QUA NT-17 | Web:4af13ab | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:13 bai | Ke tiep:NT-18
+[2026-12-11 09:17:00] AUDIT_UPGRADE_SCHEDULE_AND_MEDIA: Ha nguong chay_bu_neu_thieu.py xuong 08:31, nang cap BSVuong_Daily_Publish_Catchup len 4 moc (08:31:30, 08:45, 09:30, Logon+90s); cach ly 3 anh phang cu (NT-26, NT-29, NT-30) sang D:\File_Trung_Lap_Cho_Xoa\anh_cu_20261211 va nang cap 3 anh 3D giai phau RHM chuan MID (da kiem dinh truc quan 100%).
+[2026-12-12 09:17:05] CATCHUP_TRIGGER: Phat hien chua co bai hom nay (2026-12-12) -> tu dong chay xuat_ban_dinh_ky.py --publish.
+[2026-12-12 09:17:06] BAT_DAU_XUAT_BAN: NT-18 - NT-18: Hội chứng răng nứt (Cracked Tooth Syndrome): Dấu hiệu đau nhói khi nhai và cách cứu răng kịp thời
+[2026-12-12 09:17:14] GIT_SYNC_OK: 85cdbe0 (Xuat ban NT-18 len website bsvuong-web)
+[2026-12-12 09:21:33] GIT_SYNC_OK: b0f660d (Hoan tat xuat ban NT-18 (Web + 3/3 FB + Zalo:OK), tiep theo NT-19)
+[2026-12-12 09:21:33] KET_QUA NT-18 | Web:b0f660d | FB:3/3 (thieu:[]) | Zalo:SENT | Con lai:12 bai | Ke tiep:NT-19
+[2026-12-12 18:39:00] APPROVED_NT31_NT60_AND_FIX_NT47: BS Trinh Cong Vuong phe duyet & khoa toan bo chuoi NT-31..NT-60 (nang tong chuoi len 60 bai, hang cho 42 bai NT-19..NT-60, bo sung chuyen muc nguoi-cao-tuoi & rang-tre-em); cach ly anh NT-47 cu sang D:\File_Trung_Lap_Cho_Xoa\anh_cu_20261212 va thay bang anh NT-47 moi dung giai phau mam rang ham nho vinh vien 2 mui.

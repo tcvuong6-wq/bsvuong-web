@@ -174,11 +174,22 @@ def parse_md(md_path: str) -> dict:
 
     code = slug[:5].upper()
     num = int(code.split("-")[1])
-    category = "noi-nha" if num <= 18 else ("nha-chu" if num <= 22 else "du-phong")
+    if num <= 18:
+        category = "noi-nha"
+    elif num <= 22:
+        category = "nha-chu"
+    elif 36 <= num <= 43:
+        category = "nguoi-cao-tuoi"
+    elif 46 <= num <= 53:
+        category = "rang-tre-em"
+    else:
+        category = "du-phong"
     meta_map = {
         "noi-nha": "NỘI NHA BẢO TỒN MID",
         "nha-chu": "NHA CHU & BỆNH LÝ NỀN",
         "du-phong": "NHA KHOA DỰ PHÒNG MID",
+        "nguoi-cao-tuoi": "NGƯỜI CAO TUỔI & BỆNH NỀN",
+        "rang-tre-em": "NHA KHOA TRẺ EM MID",
     }
 
     # Xây dựng bản toàn văn chuyên môn đầy đủ cho Zalo (phục vụ cả cô bác và đồng nghiệp trẻ)
@@ -425,21 +436,21 @@ def is_entry_fully_completed(entry: dict) -> bool:
 
 
 def check_all_drafts():
-    print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-30 (23 BAI) ===")
+    print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-60 (53 BAI) ===")
     v8_info = verify_articles_js_integrity(use_v8=True)
     ok = 0
-    for i in range(8, 31):
+    for i in range(8, 61):
         code = f"NT-{i:02d}"
         try:
             d = parse_md(find_draft_md(code))
             img_ok = os.path.exists(d["image_abs"])
             fb_ok = len(d["fb_post"]) > 80
-            print(f"{code} | IMG:{'OK' if img_ok else 'THIEU'} ({d['image_rel']}) | FB/Zalo:{len(d['fb_post'])} ky tu | Parts:{len(d['parts'])}")
+            print(f"{code} | IMG:{'OK' if img_ok else 'THIEU'} ({d['image_rel']}) | FB/Zalo:{len(d['fb_post'])} ky tu | Parts:{len(d['parts'])} | Cat:{d['category']}")
             if img_ok and fb_ok:
                 ok += 1
         except Exception as e:
             print(f"{code} | LOI: {e}")
-    print(f"TONG KET SAN SANG: {ok}/23 bai (NT-08..NT-30) | V8 articles-data.js: {v8_info}")
+    print(f"TONG KET SAN SANG: {ok}/53 bai (NT-08..NT-60) | V8 articles-data.js: {v8_info}")
 
 
 def health_check():
@@ -597,7 +608,8 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         st["da_dang"].append(entry)
 
         if fb_all_ok:
-            st["thu_tu_tiep_theo"] = f"NT-{data['num'] + 1:02d}" if data["num"] < 30 else "HOAN_TAT"
+            total_articles = int(st.get("tong_so_bai", 60))
+            st["thu_tu_tiep_theo"] = f"NT-{data['num'] + 1:02d}" if data["num"] < total_articles else "HOAN_TAT"
             st["hang_cho_da_duyet"] = [c for c in st.get("hang_cho_da_duyet", []) if c != target_code]
         st["cap_nhat_lan_cuoi"] = now_iso
 

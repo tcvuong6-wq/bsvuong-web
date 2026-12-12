@@ -1,10 +1,11 @@
 {
-  "chuoi_bai": "truyen_thong_mid_30_bai",
+  "chuoi_bai": "truyen_thong_mid_60_bai",
   "trang_thai_duyet": {
     "NT-01_den_NT-15": "APPROVED & LOCKED",
-    "NT-16_den_NT-30": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt ngày 2026-12-01)"
+    "NT-16_den_NT-30": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt ngày 2026-12-01)",
+    "NT-31_den_NT-60": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt ngày 2026-12-12)"
   },
-  "tong_so_bai": 30,
+  "tong_so_bai": 60,
   "thu_tu_tiep_theo": "NT-19",
   "lich_co_dinh": "08:30 sáng hằng ngày (08:00–09:00)",
   "kenh_xuat_ban": [
@@ -241,7 +242,37 @@
     "NT-27",
     "NT-28",
     "NT-29",
-    "NT-30"
+    "NT-30",
+    "NT-31",
+    "NT-32",
+    "NT-33",
+    "NT-34",
+    "NT-35",
+    "NT-36",
+    "NT-37",
+    "NT-38",
+    "NT-39",
+    "NT-40",
+    "NT-41",
+    "NT-42",
+    "NT-43",
+    "NT-44",
+    "NT-45",
+    "NT-46",
+    "NT-47",
+    "NT-48",
+    "NT-49",
+    "NT-50",
+    "NT-51",
+    "NT-52",
+    "NT-53",
+    "NT-54",
+    "NT-55",
+    "NT-56",
+    "NT-57",
+    "NT-58",
+    "NT-59",
+    "NT-60"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-12T09:21:29+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-12T18:38:00+07:00"
 }
