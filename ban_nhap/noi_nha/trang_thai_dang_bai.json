@@ -6,7 +6,7 @@
     "NT-31_den_NT-60": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt toàn bộ nội dung & 30/30 ảnh 3D, bao gồm ảnh NT-47 bản chuẩn giải phẫu mầm răng hàm nhỏ 2 múi ngày 2026-12-12)"
   },
   "tong_so_bai": 60,
-  "thu_tu_tiep_theo": "NT-19",
+  "thu_tu_tiep_theo": "NT-20",
   "lich_co_dinh": "08:30 sáng hằng ngày (08:00–09:00)",
   "kenh_xuat_ban": [
     "website",
@@ -228,10 +228,21 @@
         "facebook_61573412887310",
         "zalo_cloud_cua_toi_sent"
       ]
+    },
+    {
+      "ma_bai": "NT-19",
+      "tieu_de": "NT-19: Viêm lợi và Viêm nha chu: Hai giai đoạn chỉ cách nhau một ranh giới tiêu xương ổ răng",
+      "ngay_dang": "2026-12-13T08:34:31+07:00",
+      "kenh": [
+        "website",
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310",
+        "zalo_cloud_cua_toi_sent"
+      ]
     }
   ],
   "hang_cho_da_duyet": [
-    "NT-19",
     "NT-20",
     "NT-21",
     "NT-22",
@@ -274,5 +285,5 @@
     "NT-59",
     "NT-60"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-12T18:38:00+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-13T08:34:31+07:00"
 }
