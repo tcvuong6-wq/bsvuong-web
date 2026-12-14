@@ -240,6 +240,20 @@
         "facebook_61573412887310",
         "zalo_cloud_cua_toi_sent"
       ]
+    },
+    {
+      "ma_bai": "NT-20",
+      "tieu_de": "NT-20: Lấy cao răng siêu âm và xử lý mặt gốc răng bảo tồn: Giải đáp 4 hiểu lầm phổ biến nhất",
+      "ngay_dang": "2026-12-14T09:19:15+07:00",
+      "kenh": [
+        "website",
+        "zalo_cloud_cua_toi_sent"
+      ],
+      "kenh_con_thieu": [
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310"
+      ]
     }
   ],
   "hang_cho_da_duyet": [
@@ -285,5 +299,5 @@
     "NT-59",
     "NT-60"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-13T08:34:31+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-14T09:19:15+07:00"
 }
