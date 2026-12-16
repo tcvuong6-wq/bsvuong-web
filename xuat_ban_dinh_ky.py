@@ -43,6 +43,7 @@ LOG_FILE = os.path.join(DRAFT_DIR, "nhat_ky_van_hanh.log")
 PROFILE_DIR = os.path.join(ROOT, "chrome_fb_profile")
 AUTO_FB = os.path.join(ROOT, "auto_dang_fb.py")
 AUTO_ZALO = os.path.join(ROOT, "auto_gui_zalo.py")
+AUTO_REPLY = os.path.join(ROOT, "auto_tra_loi_fb.py")
 
 ALL_FB_KEYS = [
     "facebook_61584067525360",
@@ -505,10 +506,12 @@ def health_check():
     sys.exit(0 if all_ok else 1)
 
 
-def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: bool = False, skip_git: bool = False, force: bool = False):
+def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: bool = False, skip_git: bool = False, skip_comments: bool = False, force: bool = False):
     if not acquire_publish_lock():
         sys.exit(3)
 
+    exit_code = 0
+    should_scan_comments = False
     try:
         with open(STATUS_FILE, "r", encoding="utf-8") as f:
             st = json.load(f)
@@ -636,12 +639,28 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         print(f"Zalo Cloud cua toi / My Documents: {'DA_GUI_VA_XAC_MINH' if zalo_ok else 'DA_DONG_GOI_SAN'}")
         print(f"Bai ke tiep (08:30 ngay mai): {st['thu_tu_tiep_theo']} (Con lai {remaining} bai trong kho)")
 
+        should_scan_comments = True
         if fb_exit == 2 or zalo_exit == 2:
-            sys.exit(2)
-        if (not skip_fb and not fb_all_ok) or (not skip_zalo and not zalo_ok):
-            sys.exit(1)
+            exit_code = 2
+        elif (not skip_fb and not fb_all_ok) or (not skip_zalo and not zalo_ok):
+            exit_code = 1
     finally:
         release_publish_lock()
+
+    # 8. Chạy song song ngay sau khi đăng bài: quét & trả lời bình luận mới trên 3 kênh FB + đồng bộ cổng 8765
+    if should_scan_comments and not skip_comments and os.path.exists(AUTO_REPLY) and exit_code != 2:
+        try:
+            write_log("SONG_SONG_BINH_LUAN: Bat dau luot quet & tra loi binh luan ngay sau dang bai...")
+            subprocess.run(
+                [sys.executable, "-u", AUTO_REPLY, "--scrolls", "3"],
+                cwd=ROOT,
+                check=False,
+            )
+        except Exception as e:
+            write_log(f"CANH_BAO_BINH_LUAN: Loi khi quet binh luan sau dang bai ({e}).")
+
+    if exit_code:
+        sys.exit(exit_code)
 
 
 if __name__ == "__main__":
@@ -653,6 +672,7 @@ if __name__ == "__main__":
     ap.add_argument("--skip-fb", action="store_true", help="Bo qua buoc dang FB")
     ap.add_argument("--skip-zalo", action="store_true", help="Bo qua buoc gui Zalo")
     ap.add_argument("--skip-git", action="store_true", help="Bo qua buoc git push")
+    ap.add_argument("--skip-comments", action="store_true", help="Bo qua buoc quet va tra loi binh luan sau dang bai")
     ap.add_argument("--force", action="store_true", help="Bo qua chot chan 1 bai/ngay va chong gui trung Zalo")
     args = ap.parse_args()
 
@@ -667,6 +687,7 @@ if __name__ == "__main__":
             skip_fb=args.skip_fb,
             skip_zalo=args.skip_zalo,
             skip_git=args.skip_git,
+            skip_comments=args.skip_comments,
             force=args.force,
         )
     else:
