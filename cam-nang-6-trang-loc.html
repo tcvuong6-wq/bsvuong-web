@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cẩm Nang 6 Trang Lộc Bắt Đầu Từ Số 0 — Cá Nhân Hóa Bác Sĩ Vương | KTCS xAI 2027</title>
+  <meta name="description" content="Cẩm Nang 6 Trang Lộc độc lập chữ to Be Vietnam Pro dành cho Bác sĩ Vương và học viên cao tuổi: công tắc Tảng Băng Trôi, 3 Preset chạy thử mẫu ngay, giọng đọc tiếng Việt vi-VN và nút tải HTML offline.">
+  <meta name="theme-color" content="#0b3932">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b3932'/><text x='50' y='67' font-size='58' text-anchor='middle'>📘</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f7f5;
+      --bg-surface: #ffffff;
+      --bg-soft: #eaf3ef;
+      --bg-deep-soft: #e0eee8;
+      --brand-deep: #0b3932;
+      --brand-mid: #0f5c52;
+      --brand-bright: #0f766e;
+      --gold: #c68619;
+      --gold-dark: #946008;
+      --gold-soft: #fef7e6;
+      --gold-border: #e5c37a;
+      --text-main: #13211e;
+      --text-muted: #3c4f49;
+      --border: #cbdad4;
+      --ok: #0d7a5f;
+      --ok-soft: #e7f6f0;
+      --warn-soft: #fdf3f1;
+      --warn-border: #eabeb5;
+      --shadow-sm: 0 4px 12px rgba(11, 57, 50, 0.06);
+      --shadow-md: 0 10px 28px rgba(11, 57, 50, 0.09);
+      --shadow-lg: 0 18px 42px rgba(11, 57, 50, 0.16);
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-size: calc(18px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      text-wrap: balance;
+      line-height: 1.32;
+      margin-top: 0;
+    }
+
+    p, li, .verse-banner, .prompt-text, .c-box, .hero-sub, .note-text {
+      text-wrap: pretty;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .container {
+      width: min(1060px, 94vw);
+      margin: 0 auto;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--brand-deep);
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.2;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tb-btn:hover {
+      background: var(--bg-soft);
+      transform: translateY(-1px);
+    }
+
+    .tb-btn:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 5px 14px rgba(198, 134, 25, 0.30);
+    }
+
+    .btn-download:hover {
+      background: linear-gradient(135deg, #d2901f, var(--gold-dark));
+    }
+
+    .btn-voice {
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-voice:hover {
+      background: var(--brand-mid);
+    }
+
+    .btn-voice.speaking {
+      background: #b45309;
+    }
+
+    .btn-guide {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: #6b4203;
+    }
+
+    .btn-guide:hover {
+      background: #fdecc8;
+    }
+
+    .btn-reset {
+      background: var(--bg-soft);
+      color: var(--brand-deep);
+    }
+
+    .mode-switch {
+      background: var(--ok-soft);
+      border-color: #97d5bc;
+      color: #094f3d;
+      padding: 9px 16px;
+    }
+
+    .mode-switch.deep-active {
+      background: #edf2ff;
+      border-color: #93b0f5;
+      color: #1c3d8a;
+    }
+
+    .font-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-soft);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+    }
+
+    .font-btn {
+      border: none;
+      background: #ffffff;
+      color: var(--brand-deep);
+      font-weight: 900;
+      font-size: 1rem;
+      min-width: 44px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .font-btn:hover { background: var(--gold-soft); }
+
+    .font-size-badge {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--brand-deep);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    .speed-select {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--brand-deep);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      margin: 22px 0 18px;
+      background: linear-gradient(135deg, #ffffff 0%, #ebf5f0 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-emblem {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(11, 57, 50, 0.16);
+      background: #0b3932;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 900;
+      color: var(--brand-deep);
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 1.02rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: #6b4203;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .pill-tag.green {
+      background: var(--ok-soft);
+      border-color: #9dd5be;
+      color: #0b513e;
+    }
+
+    /* Quick Status Strip */
+    .mode-banner {
+      margin: 0 0 18px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1.5px solid #9dd5be;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-banner.is-deep {
+      border-color: #93b0f5;
+      background: #f5f8ff;
+    }
+
+    .mode-banner strong { color: var(--brand-deep); }
+
+    /* Iceberg: Preset Card (Simple Mode) */
+    .preset-panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--brand-deep);
+      margin-bottom: 6px;
+    }
+
+    .panel-desc {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .preset-card {
+      text-align: left;
+      background: var(--bg-page);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .preset-card:hover {
+      background: var(--bg-soft);
+      border-color: var(--brand-bright);
+      transform: translateY(-2px);
+    }
+
+    .preset-card.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 6px 16px rgba(198, 134, 25, 0.18);
+    }
+
+    .preset-card-title {
+      display: block;
+      font-weight: 900;
+      color: var(--brand-deep);
+      margin-bottom: 6px;
+    }
+
+    .preset-card-sub {
+      display: block;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .preset-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary-gold {
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #ffffff;
+      font-weight: 900;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(198, 134, 25, 0.25);
+    }
+
+    .btn-primary-gold:hover { filter: brightness(1.06); }
+
+    .btn-deep {
+      border: none;
+      background: var(--brand-deep);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-deep:hover { background: var(--brand-mid); }
+    .btn-deep.copied { background: var(--ok); }
+
+    .sample-output {
+      background: var(--bg-soft);
+      border: 1.5px solid #a8d4c3;
+      border-radius: 16px;
+      padding: 18px;
+      display: none;
+    }
+
+    .sample-output.show { display: block; }
+
+    .sample-label {
+      font-weight: 900;
+      color: var(--brand-deep);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .sample-text {
+      white-space: pre-wrap;
+      margin: 0 0 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Deep Mode Panel (Hidden in Nhàn Thân) */
+    .deep-panel {
+      display: none;
+      background: #f5f8ff;
+      border: 2px solid #93b0f5;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .deep-panel.visible { display: block; }
+
+    .deep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-weight: 800;
+      color: #1c3d8a;
+    }
+
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      border: 1.5px solid #9ab1e0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .deep-subcard {
+      background: #ffffff;
+      border: 1.5px solid #c6d5f6;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .port-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .port-table th,
+    .port-table td {
+      border-bottom: 1px solid #d7e2f8;
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .port-table th {
+      background: #edf2ff;
+      color: #1c3d8a;
+      font-weight: 900;
+    }
+
+    .code-box {
+      background: #0f2027;
+      color: #e9f5f0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 1rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 10px 0;
+    }
+
+    .progress-bar-wrap {
+      background: #dce8e2;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--brand-bright), var(--gold));
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Navigation Tabs: 6 Trang Lộc (1, 2, 3, 5, 6, 8) + ALL */
+    .loc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 14px 0 18px;
+    }
+
+    .loc-tab {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--brand-deep);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 10px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .loc-tab:hover {
+      background: var(--bg-soft);
+      border-color: var(--brand-bright);
+    }
+
+    .loc-tab.active {
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-color: var(--brand-deep);
+      box-shadow: 0 5px 14px rgba(11, 57, 50, 0.22);
+    }
+
+    /* Loc Page Card */
+    .loc-page {
+      display: none;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .loc-page.visible { display: block; }
+
+    .loc-badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: #7c4d03;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .loc-page h2 {
+      font-size: clamp(1.28rem, 2.1vw, 1.62rem);
+      font-weight: 900;
+      color: var(--brand-deep);
+      margin-bottom: 14px;
+    }
+
+    .verse-banner {
+      background: linear-gradient(135deg, #f3faf7, #fef8eb);
+      border-left: 5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-weight: 700;
+      color: #203730;
+      margin: 14px 0 18px;
+      font-style: italic;
+    }
+
+    .contrast-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .c-box {
+      border-radius: 18px;
+      padding: 18px;
+      border: 1.5px solid var(--border);
+    }
+
+    .c-from {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .c-to {
+      background: var(--ok-soft);
+      border-color: #9dd5be;
+    }
+
+    .c-title {
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: block;
+      color: var(--brand-deep);
+    }
+
+    .prompt-box {
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+
+    .prompt-label {
+      display: block;
+      font-weight: 900;
+      color: #6b4203;
+      margin-bottom: 6px;
+    }
+
+    .prompt-text {
+      font-weight: 600;
+      color: #251e10;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: var(--brand-deep);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--brand-mid); }
+    .copy-btn.copied { background: var(--ok); }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-page);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 3px;
+      accent-color: var(--brand-bright);
+      flex-shrink: 0;
+    }
+
+    .link-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .ext-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--brand-bright);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ext-link-btn.gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    }
+
+    .ext-link-btn.deep {
+      background: var(--brand-deep);
+    }
+
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0 28px;
+    }
+
+    .pager-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--brand-deep);
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .pager-btn:hover { background: var(--bg-soft); }
+
+    .pager-btn.primary {
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .sign-footer {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+      margin-bottom: 38px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Guide 60s Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(11, 57, 50, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(740px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 2px solid var(--gold-border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-step {
+      background: var(--bg-soft);
+      border: 1.5px solid #b8dcd0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .guide-step strong { color: var(--brand-deep); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--brand-deep);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .tag-row { justify-content: center; }
+      .preset-grid, .deep-grid, .contrast-pair { grid-template-columns: 1fr; }
+      .loc-page { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="bar-group">
+        <button class="tb-btn mode-switch" id="modeToggleBtn" type="button" onclick="toggleMode()" aria-pressed="false">
+          🟢 Chế Độ Nhàn Thân
+        </button>
+        <button class="tb-btn btn-guide" id="guide60Btn" type="button" onclick="openGuide60()">
+          ❓ Hướng Dẫn 60s
+        </button>
+        <button class="tb-btn btn-voice" id="voiceToggleBtn" type="button" onclick="toggleVoice()">
+          🔊 Nghe Đọc Trang Này
+        </button>
+        <select class="speed-select" id="voiceSpeed" aria-label="Tốc độ giọng đọc">
+          <option value="0.85">0.85x Chậm rãi</option>
+          <option value="1" selected>1.0x Tự nhiên</option>
+          <option value="1.15">1.15x Nhanh gọn</option>
+        </select>
+      </div>
+
+      <div class="bar-group">
+        <div class="font-box" role="group" aria-label="Chỉnh cỡ chữ tối thiểu 18px">
+          <button class="font-btn" type="button" onclick="adjustFont(-0.08)" title="Giảm cỡ chữ (không dưới 18px)">A-</button>
+          <span class="font-size-badge" id="fontSizeLabel">18px</span>
+          <button class="font-btn" type="button" onclick="adjustFont(0.08)" title="Tăng cỡ chữ">A+</button>
+        </div>
+        <button class="tb-btn btn-reset" type="button" onclick="resetDefaults()">
+          ↩️ Mặc Định
+        </button>
+        <button class="tb-btn btn-download" type="button" onclick="downloadSelfHtml()">
+          ⬇️ Tải HTML
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f7d58b"/>
+              <stop offset="100%" stop-color="#c68619"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="#0e4a41" stroke="url(#gGold)" stroke-width="5"/>
+          <path d="M30 40 C42 35, 53 38, 60 44 C67 38, 78 35, 90 40 L90 82 C78 77, 67 80, 60 86 C53 80, 42 77, 30 82 Z" fill="#fef7e6" stroke="#c68619" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="60" y1="44" x2="60" y2="86" stroke="#0b3932" stroke-width="3"/>
+          <circle cx="60" cy="25" r="8" fill="url(#gGold)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>📘 Cẩm Nang 6 Trang Lộc — Bắt Đầu Từ Số&nbsp;0</h1>
+        <p class="hero-sub">
+          Phiên bản độc lập chữ to <strong>Be Vietnam Pro</strong> dành riêng cho <strong id="heroLearnerName">Bác sĩ Vương</strong> và học viên cao tuổi đồng hành cùng <strong>KTCS xAI / Diamond xAI 2027</strong>: chỉ cần bấm <strong>Copy &amp;&nbsp;Paste</strong> là dùng nhẹ nhàng, khỏe Thân chạy bộ sáng <strong>Vrace</strong>, an Tâm, sáng Trí và giàu thời&nbsp;gian.
+        </p>
+        <div class="tag-row">
+          <span class="pill-tag">✍️ Tác giả gốc: Tuấn Tử Tế Từ&nbsp;Tâm</span>
+          <span class="pill-tag green">🛡️ Dừng khẩn cấp: Ctrl + Shift + Q</span>
+          <span class="pill-tag green">💾 Đọc Offline 1 chạm</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Iceberg Mode Indicator -->
+    <section class="mode-banner" id="modeBanner">
+      <div>
+        <strong id="modeBannerTitle">🟢 Đang bật Chế Độ Nhàn Thân (mặc định):</strong>
+        <span id="modeBannerDesc">Chỉ hiển thị 3 nút mẫu dễ dùng và 6 Trang Lộc chữ to, không rối mắt kỹ&nbsp;thuật.</span>
+      </div>
+      <button class="tb-btn" type="button" onclick="toggleMode()" id="modeBannerSwitchBtn">Chuyển sang ⚙️ Mở Rộng Chuyên Sâu</button>
+    </section>
+
+    <!-- Simple Mode: 3 Presets & Run Sample -->
+    <section class="preset-panel" aria-labelledby="presetTitle">
+      <h2 class="panel-title" id="presetTitle">✨ Chạy Thử Mẫu Ngay — Chọn 1 Trong 3 Mẫu Dành Riêng Cho Bác</h2>
+      <p class="panel-desc">Bấm chọn một mẫu bên dưới rồi nhấn <strong>✨ Chạy Thử Mẫu Ngay</strong> để nhận sẵn câu lệnh tiếng Việt ấm áp, sao chép dùng&nbsp;ngay.</p>
+
+      <div class="preset-grid">
+        <button class="preset-card active" type="button" data-preset="1" onclick="selectPreset('1')">
+          <span class="preset-card-title">💬 Mẫu 1: Tư vấn &amp; tin nhắn ân&nbsp;cần</span>
+          <span class="preset-card-sub">Soạn lời dặn dò mộc mạc, thân tình và an toàn y&nbsp;khoa.</span>
+        </button>
+        <button class="preset-card" type="button" data-preset="2" onclick="selectPreset('2')">
+          <span class="preset-card-title">🏃 Mẫu 2: Lịch ngày Khỏe Thân – An&nbsp;Tâm</span>
+          <span class="preset-card-sub">Chạy bộ Vrace buổi sáng, 20 phút học AI và sum vầy gia&nbsp;đình.</span>
+        </button>
+        <button class="preset-card" type="button" data-preset="3" onclick="selectPreset('3')">
+          <span class="preset-card-title">📘 Mẫu 3: Bài chia sẻ sức khỏe răng&nbsp;miệng</span>
+          <span class="preset-card-sub">Bố cục 3 ý ngắn gọn, chữ rõ ràng cho người tuổi cao đọc trên điện&nbsp;thoại.</span>
+        </button>
+      </div>
+
+      <div class="preset-actions">
+        <button class="btn-primary-gold" type="button" onclick="runSelectedPreset()">✨ Chạy Thử Mẫu Ngay</button>
+        <button class="btn-deep" id="copySampleBtn" type="button" onclick="copyTextById('samplePromptText', this)">📋 Copy Câu Lệnh Mẫu</button>
+        <button class="tb-btn" type="button" onclick="speakElementText('samplePromptText')">🔊 Nghe Đọc Mẫu Này</button>
+      </div>
+
+      <div class="sample-output" id="sampleOutputBox">
+        <span class="sample-label" id="sampleOutputLabel">✅ Câu lệnh hoàn chỉnh sẵn sàng sao chép:</span>
+        <p class="sample-text" id="samplePromptText"></p>
+      </div>
+    </section>
+
+    <!-- Deep Mode Panel (Iceberg Hidden By Default) -->
+    <section class="deep-panel" id="deepPanel" aria-label="Khu vực Mở Rộng Chuyên Sâu">
+      <h2 class="panel-title" style="color:#1c3d8a;">⚙️ Mở Rộng Chuyên Sâu — Cá Nhân Hóa, Khiên Bảo Mật &amp; Kiến Trúc 3 Ngăn</h2>
+      <p class="panel-desc" style="color:#2b3f6b;">Khu vực này chỉ hiện khi bạn bật công tắc chuyên sâu. Mọi thay đổi được lưu gọn trên máy này và tự động cập nhật vào các mẫu câu lệnh bên&nbsp;dưới.</p>
+
+      <div class="deep-grid">
+        <div class="field-group">
+          <label for="cfgName">Tên học viên / xưng hô</label>
+          <input id="cfgName" type="text" value="Bác sĩ Vương" placeholder="Ví dụ: Bác sĩ Vương">
+        </div>
+        <div class="field-group">
+          <label for="cfgDomain">Lĩnh vực đồng hành chính</label>
+          <input id="cfgDomain" type="text" value="Nha Khoa Bác sĩ Vương — Chia sẻ sức khỏe răng miệng và cuộc sống" placeholder="Nhập lĩnh vực chia sẻ">
+        </div>
+        <div class="field-group">
+          <label for="cfgGoal">Mục tiêu tuần này</label>
+          <input id="cfgGoal" type="text" value="Dùng AI soạn bài chia sẻ dễ hiểu, vẫn giữ nhịp vận động sáng Vrace" placeholder="Nhập mục tiêu gọn nhẹ">
+        </div>
+      </div>
+
+      <div class="preset-actions">
+        <button class="btn-deep" type="button" onclick="saveCustomProfile()">💾 Lưu Cá Nhân Hóa</button>
+        <button class="tb-btn" type="button" onclick="resetChecklist()">🧹 Xóa Dấu Checklist</button>
+        <button class="tb-btn" type="button" onclick="triggerEmergencyStop()">🛑 Kiểm Tra Dừng Khẩn Cấp (Ctrl + Shift + Q)</button>
+      </div>
+
+      <div class="deep-subcard">
+        <h3 style="color:#1c3d8a;margin-bottom:8px;">📊 Tiến độ hoàn thành 6 Trang Lộc</h3>
+        <div id="progressSummary" style="font-weight:800;color:var(--brand-deep);">Đã hoàn thành 0 / 8 mục tự kiểm tra.</div>
+        <div class="progress-bar-wrap" aria-hidden="true">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+
+      <div class="deep-subcard">
+        <h3 style="color:#1c3d8a;margin-bottom:8px;">🧱 Kiến trúc 3 Ngăn chống xung đột &amp; Tệp mẫu <code>config.mau.json</code></h3>
+        <p class="note-text" style="margin:0 0 8px;">Ngăn <strong><code>core/</code></strong> (chỉ đọc) giữ mã gốc sạch sẽ; ngăn <strong><code>custom/</code></strong> và <strong><code>03_SANG_TAO_CUA_TOI/</code></strong> giữ toàn bộ tùy biến riêng. Tệp cấu hình mẫu không chứa bất kỳ khóa bí mật nào:</p>
+        <div class="code-box" id="configSampleCode">{
+  "app_slug": "01-cam-nang-bat-dau-tu-so-0",
+  "tier": "Public",
+  "cpu_only": true,
+  "video_output_root": "D:\\Video",
+  "chrome_cdp_port": 9230,
+  "note": "Chep sang KTCS_BI_MAT_CA_NHAN truoc khi dien thong tin rieng."
+}</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('configSampleCode', this)">📋 Copy config.mau.json</button>
+      </div>
+
+      <div class="deep-subcard">
+        <h3 style="color:#1c3d8a;margin-bottom:6px;">🌐 Bản đồ cổng Chrome an toàn (tách biệt hồ sơ cá nhân)</h3>
+        <table class="port-table">
+          <thead>
+            <tr>
+              <th>Cổng</th>
+              <th>Công dụng</th>
+              <th>Ghi chú an toàn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>9222</strong></td><td>Zalo Web</td><td>Hồ sơ độc lập <code>Port_9222</code></td></tr>
+            <tr><td><strong>9223</strong></td><td>Facebook / Fanpage</td><td>Hồ sơ độc lập <code>Port_9223</code></td></tr>
+            <tr><td><strong>9225</strong></td><td>Nghiên cứu / Dự phòng</td><td>Hồ sơ độc lập <code>Port_9225</code></td></tr>
+            <tr><td><strong>9226</strong></td><td>Zalo OA (Phòng khám)</td><td>Hồ sơ độc lập <code>Port_9226</code></td></tr>
+            <tr><td><strong>9227</strong></td><td>TikTok / Video Studio</td><td>Hồ sơ độc lập <code>Port_9227</code></td></tr>
+            <tr><td><strong>9230</strong></td><td>Cổng sạch KC2027.life</td><td>Cổng mặc định theo <code>config.mau.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Loc Navigation Tabs: 1, 2, 3, 5, 6, 8 + ALL -->
+    <nav class="loc-nav" aria-label="Chọn Trang Lộc">
+      <button class="loc-tab active" type="button" data-loc="1">🌸 Lộc 1: Khai Tâm</button>
+      <button class="loc-tab" type="button" data-loc="2">⚡ Lộc 2: Cổng 1 Chạm</button>
+      <button class="loc-tab" type="button" data-loc="3">📋 Lộc 3: Lệnh Vàng</button>
+      <button class="loc-tab" type="button" data-loc="5">🛡️ Lộc 5: Khiên Bảo Mật</button>
+      <button class="loc-tab" type="button" data-loc="6">🛒 Lộc 6: Siêu Thị Ứng Dụng</button>
+      <button class="loc-tab" type="button" data-loc="8">🌟 Lộc 8: Cộng Hưởng Di Sản</button>
+      <button class="loc-tab" type="button" data-loc="ALL">📜 Xem Trọn 6 Trang</button>
+    </nav>
+
+    <!-- LOC 1 -->
+    <article class="loc-page visible" id="loc-1" data-loc-page="1">
+      <span class="loc-badge">Trang Lộc 1 • Khai Tâm Nhàn Thân</span>
+      <h2>Từ Ngại Công Nghệ Tuổi Cao Sang Tự Chủ Nhẹ&nbsp;Nhàng</h2>
+      <div class="verse-banner">
+        “Tuổi năm mươi, sáu mươi đâu có muộn,<br>
+        Chậm một nhịp để vững bước đường dài.<br>
+        Sáng Vrace khỏe Thân đón nắng mai,<br>
+        Chiều mượn trợ lý thông minh gánh&nbsp;vác.”
+      </div>
+      <div class="contrast-pair">
+        <div class="c-box c-from">
+          <span class="c-title">🌑 Trước khi mở Cẩm Nang</span>
+          Thấy chữ lập trình là ngần ngại, sợ bấm nhầm hỏng máy, tối về vẫn ngập trong giấy tờ, tin nhắn và mệt&nbsp;mỏi.
+        </div>
+        <div class="c-box c-to">
+          <span class="c-title">☀️ Sau khi bước qua Lộc 1</span>
+          Hiểu rằng bác không cần học viết mã: chỉ cần diễn đạt điều mình muốn bằng tiếng Việt ấm áp, công cụ sẽ làm thay phần nặng&nbsp;nhọc.
+        </div>
+      </div>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-step="loc1_a"><span>Hít thở sâu và ghi nhớ: AI là người trợ lý tận tụy, còn bác là cơ trưởng cầm lái cuộc đời&nbsp;mình.</span></label></li>
+        <li><label><input type="checkbox" data-step="loc1_b"><span>Cam kết mỗi sáng thức dậy vận động hoặc chạy bộ cùng nhịp Vrace để giữ Thân khỏe trước khi mở máy&nbsp;tính.</span></label></li>
+      </ul>
+    </article>
+
+    <!-- LOC 2 -->
+    <article class="loc-page" id="loc-2" data-loc-page="2">
+      <span class="loc-badge">Trang Lộc 2 • Khai Cổng 1 Chạm</span>
+      <h2>Từ Rối Mù Thư Mục Sang Kiến Trúc 3 Ngăn Lego Gọn&nbsp;Gàng</h2>
+      <div class="verse-banner">
+        “Ba ngăn rõ nếp như nhà gọn,<br>
+        Lõi chuẩn bên trên, ứng dụng kề.<br>
+        Ngăn sáng tạo riêng giữ trọn vẹn,<br>
+        Cập nhật một chạm chẳng ngại&nbsp;ề.”
+      </div>
+      <p>Khi tải kho từ <strong>kc2027.life</strong> về máy Windows không cần card đồ họa rời (CPU-only), bác chỉ cần nhớ đúng 3 ngăn và hai nút bấm quen&nbsp;thuộc:</p>
+      <div class="contrast-pair">
+        <div class="c-box c-from">
+          <span class="c-title">Trước đây hay gặp</span>
+          Tải bản mới về là mất công cụ mình tự làm, tìm mãi không thấy nút khởi động ở&nbsp;đâu.
+        </div>
+        <div class="c-box c-to">
+          <span class="c-title">Nay với Kiến Trúc 3 Ngăn</span>
+          Nhấp đúp <strong>Menu_KTCS_1_Cham.bat</strong> để chọn mở mọi ứng dụng, và nhấp <strong>Cap_Nhat_Moi_Nhat.bat</strong> để nhận ứng dụng mới mà ngăn <strong>03_SANG_TAO_CUA_TOI</strong> luôn còn nguyên&nbsp;vẹn.
+        </div>
+      </div>
+      <div class="prompt-box">
+        <span class="prompt-label">Câu lệnh kiểm tra 3 ngăn gọn gàng trên Windows:</span>
+        <div class="prompt-text" id="p_loc2">Hãy kiểm tra giúp tôi kiến trúc 3 ngăn gồm 01_LOI_CHUAN, 02_KHO_UNG_DUNG và 03_SANG_TAO_CUA_TOI trên máy Windows này (tự chọn D:\KTCS_Diamond_2027 hoặc %USERPROFILE%\KTCS_Diamond_2027 nếu không có ổ D), rồi hướng dẫn tôi mở Menu_KTCS_1_Cham.bat thật an toàn.</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('p_loc2', this)">📋 Copy Câu Lệnh Lộc 2</button>
+      </div>
+    </article>
+
+    <!-- LOC 3 -->
+    <article class="loc-page" id="loc-3" data-loc-page="3">
+      <span class="loc-badge">Trang Lộc 3 • Khai Lệnh Vàng Copy &amp; Paste</span>
+      <h2>Từ Nói Chung Chung Sang Câu Lệnh 3 Phần Trúng Ý Ngay Lần&nbsp;Đầu</h2>
+      <div class="verse-banner">
+        “Nói rõ vai trò, kể bối cảnh,<br>
+        Chốt điều mong muốn thật phân minh.<br>
+        Chẳng cần thuộc chữ lập trình khó,<br>
+        Copy một chạm việc thành&nbsp;hình.”
+      </div>
+      <div class="prompt-box">
+        <span class="prompt-label">Mẫu lệnh 1 — Viết tin nhắn lịch sự, dễ đọc:</span>
+        <div class="prompt-text" id="p_loc3a">Bạn là trợ lý điều hành tận tâm cho người đi làm lớn tuổi. Hãy giúp tôi viết một tin nhắn lịch sự, rõ ràng gửi cho khách hàng hoặc đồng đội về việc [điền nội dung của bác], trình bày thành ba ý dễ đọc trên điện thoại.</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('p_loc3a', this)">📋 Copy Mẫu Lệnh Viết Tin Nhắn</button>
+      </div>
+      <div class="prompt-box">
+        <span class="prompt-label">Mẫu lệnh 2 — Lập kế hoạch tuần cá nhân hóa:</span>
+        <div class="prompt-text" id="p_loc3b">Hãy đóng vai người bạn đồng hành lập kế hoạch tuần cho Bác sĩ Vương (Diamond xAI 2027). Mục tiêu tuần này của tôi là: Dùng AI soạn bài chia sẻ dễ hiểu, vẫn giữ nhịp vận động sáng Vrace. Hãy chia giúp tôi thành các việc ưu tiên gọn nhẹ, mỗi ngày chỉ mất hai mươi phút để tôi vẫn dư thời gian chạy bộ Vrace và chăm lo gia đình.</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('p_loc3b', this)">📋 Copy Mẫu Lệnh Kế Hoạch Tuần</button>
+      </div>
+      <div class="prompt-box">
+        <span class="prompt-label">Mẫu lệnh 3 — Chia sẻ kiến thức nha khoa mộc mạc &amp; an toàn y khoa:</span>
+        <div class="prompt-text" id="p_loc3c">Bạn là trợ lý biên tập nội dung y khoa tận tâm của Nha Khoa Bác sĩ Vương — Chia sẻ sức khỏe răng miệng và cuộc sống. Hãy giúp tôi viết bài ngắn dễ hiểu cho cô bác lớn tuổi về chủ đề [điền chủ đề răng miệng], gồm đúng 3 ý chính rõ ràng, không kê đơn thuốc qua mạng và nhắc đi khám sớm khi có dấu hiệu bất thường.</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('p_loc3c', this)">📋 Copy Mẫu Lệnh Bài Chia Sẻ</button>
+      </div>
+    </article>
+
+    <!-- LOC 5 -->
+    <article class="loc-page" id="loc-5" data-loc-page="5">
+      <span class="loc-badge">Trang Lộc 5 • Khai Khiên An Toàn 3 Lớp</span>
+      <h2>Từ Nỗi Lo Lộ Mật Khẩu Sang Vận Hành An Tâm Tuyệt&nbsp;Đối</h2>
+      <div class="verse-banner">
+        “Mật khẩu giữ riêng trong két sắt,<br>
+        Cổng sạch chín hai ba không mở sẵn đường.<br>
+        Soi đèn ba lớp ngăn rò rỉ,<br>
+        Tín hiệu khẩn nguy một phím&nbsp;nhường.”
+      </div>
+      <div class="contrast-pair">
+        <div class="c-box c-from">
+          <span class="c-title">Điều cấm tuyệt đối</span>
+          Không đưa hồ sơ Chrome cá nhân, mật khẩu, mã OTP hay khóa API vào khung chat hoặc kho chia&nbsp;sẻ.
+        </div>
+        <div class="c-box c-to">
+          <span class="c-title">Lá chắn 3 lớp bảo vệ bác</span>
+          Giữ khóa riêng trong <strong>KTCS_BI_MAT_CA_NHAN</strong>, mở trình duyệt sạch bằng <strong>Mo_Chrome_Cong_9230.bat</strong>, và bấm <strong>Ctrl + Shift + Q</strong> bất cứ lúc nào để dừng khẩn cấp an&nbsp;toàn.
+        </div>
+      </div>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-step="loc5_a"><span>Đã hiểu rằng toàn bộ video nặng luôn chuyển gọn về ổ <code>D:\Video</code> để máy tính chạy nhẹ và nhanh như&nbsp;mới.</span></label></li>
+        <li><label><input type="checkbox" data-step="loc5_b"><span>Đã ghi nhớ tổ hợp phím dừng khẩn cấp <strong>Ctrl + Shift + Q</strong> khi chạy bất kỳ công cụ tự động&nbsp;nào.</span></label></li>
+      </ul>
+    </article>
+
+    <!-- LOC 6 -->
+    <article class="loc-page" id="loc-6" data-loc-page="6">
+      <span class="loc-badge">Trang Lộc 6 • Khai Kho Siêu Thị Ứng Dụng</span>
+      <h2>Từ Làm Thủ Công Mệt Nhọc Sang Chọn Ứng Dụng 1 Chạm Trên KC2027.life</h2>
+      <div class="verse-banner">
+        “Hai mươi hộp quý xếp ngay hàng,<br>
+        Thân khỏe Tâm an Trí mở mang.<br>
+        Chọn món mình cần, sao chép lệnh,<br>
+        Dán vào Antigravity nhẹ bước&nbsp;sang.”
+      </div>
+      <p>Trên trang chủ <strong>kc2027.life</strong>, mọi ứng dụng đều lọc sẵn theo ba trụ cột <strong>Thân – Tâm – Trí</strong> và tự động cập nhật từ <code>catalog.json</code>. Bác chỉ cần làm đúng ba&nbsp;bước:</p>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-step="loc6_a"><span>Mở Siêu Thị Ứng Dụng <strong>KC2027.life</strong> và lọc đúng nhóm môi trường (<strong>Chạy Ngay Trên Web</strong>, <strong>Web sang Windows</strong> hoặc <strong>PC Tự Động Hóa</strong>).</span></label></li>
+        <li><label><input type="checkbox" data-step="loc6_b"><span>Bấm nút <strong>Copy Lệnh Bản Web</strong> (nếu dùng web) hoặc <strong>Copy Lệnh Bản PC</strong> (nếu dùng máy Windows).</span></label></li>
+        <li><label><input type="checkbox" data-step="loc6_c"><span>Dán lệnh vào Antigravity và làm theo hướng dẫn từng bước bằng tiếng&nbsp;Việt.</span></label></li>
+      </ul>
+      <div class="contrast-pair">
+        <div class="c-box c-from">
+          <span class="c-title">🛠️ Mẹo nhỏ khi cần xác minh Google</span>
+          Nếu thấy thông báo yêu cầu xác minh tài khoản Google, hãy xác minh theo hướng dẫn rồi <strong>đăng xuất, đăng nhập lại</strong> và mở cuộc trò chuyện mới.
+        </div>
+        <div class="c-box c-to">
+          <span class="c-title">💡 Mẹo nhỏ khi vừa nối plugin GitHub</span>
+          Sau khi kết nối GitHub lần đầu trên Antigravity Web, nhớ bấm <strong>+ New Conversation</strong> rồi mới nhấn <strong>Ctrl + V</strong> để plugin kích hoạt trọn&nbsp;vẹn.
+        </div>
+      </div>
+      <div class="link-row">
+        <a class="ext-link-btn" href="https://kc2027.life/#sieu-thi" target="_blank" rel="noopener">🛒 Mở Siêu Thị Ứng Dụng KC2027.life</a>
+        <a class="ext-link-btn deep" href="https://tcvuong6-wq.github.io/bsvuong-web/" target="_blank" rel="noopener">🌐 Website Nha Khoa Bác Sĩ Vương</a>
+      </div>
+    </article>
+
+    <!-- LOC 8 -->
+    <article class="loc-page" id="loc-8" data-loc-page="8">
+      <span class="loc-badge">Trang Lộc 8 • Khai Di Sản &amp; Cộng Hưởng Cộng Đồng</span>
+      <h2>Từ Người Đi Học Một Mình Sang Người Gieo Di Sản Cho Cộng&nbsp;Đồng</h2>
+      <div class="verse-banner">
+        “Tạo ra một món hay cho mình,<br>
+        Soi đèn sạch bóng gửi muôn nhà.<br>
+        Sáu tám đồng đội cùng chung bước,<br>
+        Giàu thời gian, hạnh phúc nở&nbsp;hoa.”
+      </div>
+      <p>Khi bác tự chế được một mẫu câu lệnh hay hoặc một công cụ nhỏ trong ngăn <strong>03_SANG_TAO_CUA_TOI</strong>, hãy Copy lệnh bên dưới để đóng gói và chia sẻ sạch sẽ lên Siêu Thị Ứng Dụng <strong>kc2027.life</strong>:</p>
+      <div class="prompt-box">
+        <span class="prompt-label">Câu lệnh đóng góp ứng dụng cho cộng đồng:</span>
+        <div class="prompt-text" id="p_loc8">Hãy dùng kỹ năng dong-gop-cong-dong để giúp tôi đóng gói ứng dụng trong thư mục 03_SANG_TAO_CUA_TOI sang 02_KHO_UNG_DUNG, gắn tên tác giả của tôi vào app.json, chạy Cổng Soi Đèn Bảo Mật 3 lớp và sinh lại catalog.json thật sạch sẽ.</div>
+        <button class="copy-btn" type="button" onclick="copyTextById('p_loc8', this)">📋 Copy Lệnh Đóng Góp Cộng Đồng</button>
+      </div>
+      <ul class="checklist">
+        <li><label><input type="checkbox" data-step="loc8_a"><span>Đã lưu bản offline của Cẩm Nang 6 Trang Lộc bằng nút <strong>⬇️ Tải HTML</strong> trên thanh công&nbsp;cụ.</span></label></li>
+      </ul>
+      <div class="link-row">
+        <a class="ext-link-btn gold" href="https://zalo.me/8493333369" target="_blank" rel="noopener">💬 Zalo OA Diamond xAI 2027 (+8493333369)</a>
+        <a class="ext-link-btn" href="https://zalo.me/1715041693785301489" target="_blank" rel="noopener">🦷 Zalo OA Bác Sỹ Vương - Nha Khoa &amp; Cuộc Sống</a>
+        <a class="ext-link-btn deep" href="https://kc2027.life/" target="_blank" rel="noopener">🛒 Về Trang Chủ KC2027.life</a>
+      </div>
+    </article>
+
+    <!-- Pager -->
+    <div class="pager">
+      <button class="pager-btn" type="button" onclick="stepLoc(-1)">◀ Trang Lộc Trước</button>
+      <span id="locIndicator" style="font-weight:900;color:var(--brand-deep);">Đang xem: Lộc 1 (trong 6 Trang Lộc)</span>
+      <button class="pager-btn primary" type="button" onclick="stepLoc(1)">Trang Lộc Sau ▶</button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="sign-footer">
+      <div style="font-weight:900;font-size:1.12rem;color:var(--brand-deep);margin-bottom:8px;">
+        Chúc <span id="footerLearnerName">Bác sĩ Vương</span> luôn Thân khỏe Vrace, Tâm bình an, Trí sáng ngời và giàu thời gian bên gia&nbsp;đình!
+      </div>
+      <div style="font-weight:800;color:var(--gold-dark);margin-bottom:10px;">
+        ✍️ Gốc: Tuấn Tử Tế Từ&nbsp;Tâm — Kiến Tạo Cuộc Sống xAI &bull; Cá nhân hóa: Nha Khoa Bác Sĩ Vương
+      </div>
+      <div style="color:var(--text-muted);font-weight:600;">
+        Hotline &amp; Zalo cá nhân: 0912 343 858 &bull; Phím dừng khẩn cấp: <strong>Ctrl + Shift + Q</strong>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal: Hướng Dẫn 60s -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="guideModalTitle" style="color:var(--brand-deep);margin:0;">❓ Hướng Dẫn Nhanh 60 Giây (Giọng Đọc Tiếng&nbsp;Việt)</h2>
+        <button class="tb-btn" type="button" onclick="closeGuide60()">✖ Đóng</button>
+      </div>
+      <div id="guideSpeakContent">
+        <div class="guide-step"><strong>Bước 1 — Nghe đọc &amp; chỉnh cỡ chữ:</strong> Bác bấm nút <strong>A+</strong> nếu muốn chữ to hơn (chữ mặc định đã là 18px). Bấm <strong>Nghe Đọc Trang Này</strong> để máy đọc chậm rãi bằng tiếng Việt.</div>
+        <div class="guide-step"><strong>Bước 2 — Dùng ngay 3 Mẫu có sẵn:</strong> Ở <strong>Chế Độ Nhàn Thân</strong>, bác chọn 1 trong 3 mẫu rồi bấm <strong>Chạy Thử Mẫu Ngay</strong>, sau đó bấm <strong>Copy Câu Lệnh Mẫu</strong> là dùng được liền.</div>
+        <div class="guide-step"><strong>Bước 3 — Lật 6 Trang Lộc &amp; tải đọc offline:</strong> Bác bấm lần lượt Lộc 1, 2, 3, 5, 6, 8 để xem trọn bộ. Bấm <strong>Tải HTML</strong> để lưu về máy mở không cần mạng. Khi cần dừng giọng đọc ngay lập tức, bác bấm phím <strong>Ctrl + Shift + Q</strong> hoặc nút <strong>Mặc Định</strong>.</div>
+      </div>
+      <div class="link-row" style="margin-top:16px;">
+        <button class="btn-deep" id="guideVoiceBtn" type="button" onclick="speakGuide60()">🔊 Đọc Lại Hướng Dẫn (vi-VN)</button>
+        <button class="tb-btn" type="button" onclick="stopSpeech()">⏹ Dừng Đọc</button>
+        <button class="btn-primary-gold" type="button" onclick="closeGuide60()">Đã hiểu, bắt đầu ngay!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const LOC_ORDER = ['1', '2', '3', '5', '6', '8'];
+      const STORAGE_KEYS = {
+        steps: 'bsvuong_camnang_6loc_steps',
+        fontScale: 'bsvuong_camnang_6loc_font_scale',
+        mode: 'bsvuong_camnang_6loc_mode',
+        profile: 'bsvuong_camnang_6loc_profile'
+      };
+
+      const DEFAULT_PROFILE = {
+        name: 'Bác sĩ Vương',
+        domain: 'Nha Khoa Bác sĩ Vương — Chia sẻ sức khỏe răng miệng và cuộc sống',
+        goal: 'Dùng AI soạn bài chia sẻ dễ hiểu, vẫn giữ nhịp vận động sáng Vrace'
+      };
+
+      let currentLoc = '1';
+      let selectedPreset = '1';
+      let isDeepMode = false;
+      let fontScale = 1;
+      let profile = Object.assign({}, DEFAULT_PROFILE);
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      function loadState() {
+        try {
+          const savedScale = Number(localStorage.getItem(STORAGE_KEYS.fontScale) || '1');
+          fontScale = Number.isFinite(savedScale) ? Math.min(1.45, Math.max(1, savedScale)) : 1;
+        } catch (e) { fontScale = 1; }
+
+        try {
+          isDeepMode = localStorage.getItem(STORAGE_KEYS.mode) === 'deep';
+        } catch (e) { isDeepMode = false; }
+
+        try {
+          const rawProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || 'null');
+          if (rawProfile && typeof rawProfile === 'object') {
+            profile = {
+              name: String(rawProfile.name || DEFAULT_PROFILE.name).trim() || DEFAULT_PROFILE.name,
+              domain: String(rawProfile.domain || DEFAULT_PROFILE.domain).trim() || DEFAULT_PROFILE.domain,
+              goal: String(rawProfile.goal || DEFAULT_PROFILE.goal).trim() || DEFAULT_PROFILE.goal
+            };
+          }
+        } catch (e) {
+          profile = Object.assign({}, DEFAULT_PROFILE);
+        }
+      }
+
+      function applyFontScale() {
+        fontScale = Math.min(1.45, Math.max(1, Number(fontScale.toFixed(2))));
+        document.documentElement.style.setProperty('--font-scale', String(fontScale));
+        const px = Math.round(18 * fontScale);
+        const label = document.getElementById('fontSizeLabel');
+        if (label) label.textContent = px + 'px';
+        try { localStorage.setItem(STORAGE_KEYS.fontScale, String(fontScale)); } catch (e) {}
+      }
+
+      window.adjustFont = function (delta) {
+        fontScale += delta;
+        applyFontScale();
+        showToast('Cỡ chữ hiện tại: ' + Math.round(18 * fontScale) + 'px');
+      };
+
+      function applyMode() {
+        const deepPanel = document.getElementById('deepPanel');
+        const btn = document.getElementById('modeToggleBtn');
+        const banner = document.getElementById('modeBanner');
+        const bTitle = document.getElementById('modeBannerTitle');
+        const bDesc = document.getElementById('modeBannerDesc');
+        const bBtn = document.getElementById('modeBannerSwitchBtn');
+
+        deepPanel.classList.toggle('visible', isDeepMode);
+        btn.classList.toggle('deep-active', isDeepMode);
+        btn.setAttribute('aria-pressed', String(isDeepMode));
+        banner.classList.toggle('is-deep', isDeepMode);
+
+        if (isDeepMode) {
+          btn.textContent = '⚙️ Mở Rộng Chuyên Sâu';
+          bTitle.textContent = '⚙️ Đang bật Mở Rộng Chuyên Sâu: ';
+          bDesc.textContent = 'Bác có thể cá nhân hóa tên, mục tiêu, xem tiến độ và bảng cổng an toàn.';
+          bBtn.textContent = 'Về 🟢 Chế Độ Nhàn Thân';
+        } else {
+          btn.textContent = '🟢 Chế Độ Nhàn Thân';
+          bTitle.textContent = '🟢 Đang bật Chế Độ Nhàn Thân (mặc định): ';
+          bDesc.textContent = 'Chỉ hiển thị 3 nút mẫu dễ dùng và 6 Trang Lộc chữ to, không rối mắt kỹ thuật.';
+          bBtn.textContent = 'Chuyển sang ⚙️ Mở Rộng Chuyên Sâu';
+        }
+
+        try { localStorage.setItem(STORAGE_KEYS.mode, isDeepMode ? 'deep' : 'simple'); } catch (e) {}
+      }
+
+      window.toggleMode = function () {
+        isDeepMode = !isDeepMode;
+        applyMode();
+        showToast(isDeepMode ? 'Đã mở chế độ Mở Rộng Chuyên Sâu.' : 'Đã chuyển về Chế Độ Nhàn Thân.');
+      };
+
+      function applyProfileToUI() {
+        const heroName = document.getElementById('heroLearnerName');
+        const footerName = document.getElementById('footerLearnerName');
+        const cfgName = document.getElementById('cfgName');
+        const cfgDomain = document.getElementById('cfgDomain');
+        const cfgGoal = document.getElementById('cfgGoal');
+
+        if (heroName) heroName.textContent = profile.name;
+        if (footerName) footerName.textContent = profile.name;
+        if (cfgName) cfgName.value = profile.name;
+        if (cfgDomain) cfgDomain.value = profile.domain;
+        if (cfgGoal) cfgGoal.value = profile.goal;
+
+        const p3b = document.getElementById('p_loc3b');
+        if (p3b) {
+          p3b.textContent =
+            'Hãy đóng vai người bạn đồng hành lập kế hoạch tuần cho ' + profile.name +
+            ' (Diamond xAI 2027). Mục tiêu tuần này của tôi là: ' + profile.goal +
+            '. Hãy chia giúp tôi thành các việc ưu tiên gọn nhẹ, mỗi ngày chỉ mất hai mươi phút để tôi vẫn dư thời gian chạy bộ Vrace và chăm lo gia đình.';
+        }
+
+        const p3c = document.getElementById('p_loc3c');
+        if (p3c) {
+          p3c.textContent =
+            'Bạn là trợ lý biên tập nội dung y khoa tận tâm của ' + profile.domain +
+            '. Hãy giúp tôi viết bài ngắn dễ hiểu cho cô bác lớn tuổi về chủ đề [điền chủ đề răng miệng], gồm đúng 3 ý chính rõ ràng, không kê đơn thuốc qua mạng và nhắc đi khám sớm khi có dấu hiệu bất thường.';
+        }
+      }
+
+      window.saveCustomProfile = function () {
+        const n = (document.getElementById('cfgName').value || '').trim();
+        const d = (document.getElementById('cfgDomain').value || '').trim();
+        const g = (document.getElementById('cfgGoal').value || '').trim();
+        profile = {
+          name: n || DEFAULT_PROFILE.name,
+          domain: d || DEFAULT_PROFILE.domain,
+          goal: g || DEFAULT_PROFILE.goal
+        };
+        try { localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile)); } catch (e) {}
+        applyProfileToUI();
+        if (document.getElementById('sampleOutputBox').classList.contains('show')) {
+          window.runSelectedPreset(true);
+        }
+        showToast('Đã lưu thông tin cá nhân hóa cho ' + profile.name + '.');
+      };
+
+      function buildPresetText(key) {
+        if (key === '1') {
+          return {
+            title: '💬 Mẫu 1 — Tin nhắn tư vấn & dặn dò ân cần:',
+            body:
+              'Bạn là trợ lý giao tiếp mộc mạc, thân tình cho ' + profile.name +
+              ' (' + profile.domain + '). Hãy giúp tôi soạn một tin nhắn ngắn gửi cô bác hỏi thăm về tình trạng ê buốt răng nhẹ, giọng ấm áp như người thân, nhắc giữ vệ sinh nhẹ nhàng, tuyệt đối không kê đơn thuốc qua mạng và khuyên đến khám trực tiếp nếu đau kéo dài hoặc sưng.'
+          };
+        }
+        if (key === '2') {
+          return {
+            title: '🏃 Mẫu 2 — Lịch ngày Khỏe Thân – An Tâm – Sáng Trí:',
+            body:
+              'Hãy đóng vai người bạn đồng hành của ' + profile.name +
+              '. Mục tiêu tuần này: ' + profile.goal +
+              '. Hãy xếp giúp tôi một lịch sinh hoạt 1 ngày nhẹ nhàng: buổi sáng chạy bộ Vrace khỏe Thân, buổi chiều dành đúng 20 phút học và ứng dụng AI, buổi tối nghỉ ngơi bình an bên gia đình.'
+          };
+        }
+        return {
+          title: '📘 Mẫu 3 — Bài chia sẻ sức khỏe răng miệng dễ đọc:',
+          body:
+            'Bạn là biên tập viên y khoa của ' + profile.domain +
+            '. Hãy viết giúp tôi một bài chia sẻ ngắn bằng tiếng Việt thuần túy dễ hiểu cho học viên và bạn đọc lớn tuổi, chia làm đúng 3 ý chính, câu văn ngắn gọn, không dùng thuật ngữ khó, cuối bài nhắc kiểm tra định kỳ để giữ nụ cười bền lâu.'
+        };
+      }
+
+      window.selectPreset = function (key) {
+        selectedPreset = key;
+        document.querySelectorAll('.preset-card').forEach(function (card) {
+          card.classList.toggle('active', card.dataset.preset === key);
+        });
+      };
+
+      window.runSelectedPreset = function (silent) {
+        const res = buildPresetText(selectedPreset);
+        document.getElementById('sampleOutputLabel').textContent = '✅ ' + res.title;
+        document.getElementById('samplePromptText').textContent = res.body;
+        const box = document.getElementById('sampleOutputBox');
+        box.classList.add('show');
+        if (!silent) {
+          showToast('Đã tạo xong mẫu câu lệnh! Bấm Copy Câu Lệnh Mẫu để dùng.');
+        }
+      };
+
+      function sanitizeForVoice(txt) {
+        return (txt || '')
+          .replace(/==>/g, ' chuyển sang ')
+          .replace(/->/g, ' sang ')
+          .replace(/[<>•●▪▸★🌸⚡📋🛡️🛒🌟📜📘🔊⏹⬇️✍️🌑☀️💬🟢⚙️❓↩️✨🏃🦷🌐🛑🧹]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function pickVietnameseVoice() {
+        const voices = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : [];
+        return voices.find(function (v) { return (v.lang || '').toLowerCase().startsWith('vi'); }) || null;
+      }
+
+      window.stopSpeech = function () {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        const btn = document.getElementById('voiceToggleBtn');
+        if (btn) {
+          btn.textContent = '🔊 Nghe Đọc Trang Này';
+          btn.classList.remove('speaking');
+        }
+      };
+
+      function speakRawText(text, onEndExtra) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Trình duyệt này chưa hỗ trợ giọng đọc tự động.');
+          return;
+        }
+        window.stopSpeech();
+        const cleaned = sanitizeForVoice(text);
+        if (!cleaned) return;
+
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = 'vi-VN';
+        utter.rate = Number(document.getElementById('voiceSpeed').value || 1);
+        const viVoice = pickVietnameseVoice();
+        if (viVoice) utter.voice = viVoice;
+        utter.onend = function () {
+          window.stopSpeech();
+          if (typeof onEndExtra === 'function') onEndExtra();
+        };
+        utter.onerror = window.stopSpeech;
+
+        const btn = document.getElementById('voiceToggleBtn');
+        if (btn) {
+          btn.textContent = '⏹ Dừng Đọc';
+          btn.classList.add('speaking');
+        }
+        window.speechSynthesis.speak(utter);
+      }
+
+      window.toggleVoice = function () {
+        if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+          window.stopSpeech();
+          return;
+        }
+        let targetEl = null;
+        if (currentLoc === 'ALL') {
+          targetEl = document.querySelector('main');
+        } else {
+          targetEl = document.getElementById('loc-' + currentLoc);
+        }
+        speakRawText(targetEl ? targetEl.innerText : '');
+      };
+
+      window.speakElementText = function (id) {
+        const el = document.getElementById(id);
+        if (!el || !el.innerText.trim()) {
+          window.runSelectedPreset(true);
+        }
+        const ready = document.getElementById(id);
+        if (ready) speakRawText(ready.innerText);
+      };
+
+      window.speakGuide60 = function () {
+        const el = document.getElementById('guideSpeakContent');
+        speakRawText(el ? el.innerText : '');
+      };
+
+      window.openGuide60 = function () {
+        document.getElementById('guideModal').classList.add('open');
+        window.speakGuide60();
+      };
+
+      window.closeGuide60 = function () {
+        window.stopSpeech();
+        document.getElementById('guideModal').classList.remove('open');
+      };
+
+      function selectLoc(locKey) {
+        window.stopSpeech();
+        currentLoc = locKey;
+        document.querySelectorAll('.loc-tab').forEach(function (t) {
+          t.classList.toggle('active', t.dataset.loc === locKey);
+        });
+        document.querySelectorAll('.loc-page').forEach(function (p) {
+          if (locKey === 'ALL') p.classList.add('visible');
+          else p.classList.toggle('visible', p.dataset.locPage === locKey);
+        });
+        const ind = document.getElementById('locIndicator');
+        if (locKey === 'ALL') {
+          ind.textContent = 'Đang hiển thị trọn bộ 6 Trang Lộc';
+        } else {
+          ind.textContent = 'Đang xem: Lộc ' + locKey + ' (trong 6 Trang Lộc)';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.loc-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectLoc(tab.dataset.loc);
+        });
+      });
+
+      window.stepLoc = function (delta) {
+        if (currentLoc === 'ALL') {
+          selectLoc('1');
+          return;
+        }
+        const idx = LOC_ORDER.indexOf(currentLoc);
+        const nextIdx = (idx + delta + LOC_ORDER.length) % LOC_ORDER.length;
+        selectLoc(LOC_ORDER[nextIdx]);
+      };
+
+      window.copyTextById = function (id, btn) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let text = el.innerText || el.textContent || '';
+        if (!text.trim() && id === 'samplePromptText') {
+          window.runSelectedPreset(true);
+          text = el.innerText || el.textContent || '';
+        }
+        function markCopied() {
+          if (btn) {
+            const oldText = btn.dataset.origLabel || btn.textContent;
+            btn.dataset.origLabel = oldText;
+            btn.textContent = '✅ Đã sao chép! Dán để dùng ngay';
+            btn.classList.add('copied');
+            setTimeout(function () {
+              btn.textContent = oldText;
+              btn.classList.remove('copied');
+            }, 2200);
+          }
+          showToast('Đã sao chép xong! Bác chỉ cần nhấn Ctrl + V để dán.');
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text);
+            markCopied();
+          });
+        } else {
+          fallbackCopy(text);
+          markCopied();
+        }
+      };
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      function updateProgressUI() {
+        const boxes = Array.from(document.querySelectorAll('input[data-step]'));
+        const done = boxes.filter(function (b) { return b.checked; }).length;
+        const total = boxes.length;
+        const summary = document.getElementById('progressSummary');
+        const fill = document.getElementById('progressBarFill');
+        if (summary) summary.textContent = 'Đã hoàn thành ' + done + ' / ' + total + ' mục tự kiểm tra.';
+        if (fill) fill.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+      }
+
+      function bindChecklist() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.steps) || '{}'); } catch (e) { saved = {}; }
+        document.querySelectorAll('input[data-step]').forEach(function (box) {
+          box.checked = Boolean(saved[box.dataset.step]);
+          box.addEventListener('change', function () {
+            saved[box.dataset.step] = box.checked;
+            try { localStorage.setItem(STORAGE_KEYS.steps, JSON.stringify(saved)); } catch (e) {}
+            updateProgressUI();
+          });
+        });
+        updateProgressUI();
+      }
+
+      window.resetChecklist = function () {
+        document.querySelectorAll('input[data-step]').forEach(function (box) {
+          box.checked = false;
+        });
+        try { localStorage.setItem(STORAGE_KEYS.steps, '{}'); } catch (e) {}
+        updateProgressUI();
+        showToast('Đã đặt lại dấu checklist về ban đầu.');
+      };
+
+      window.resetDefaults = function () {
+        window.stopSpeech();
+        document.getElementById('guideModal').classList.remove('open');
+        isDeepMode = false;
+        fontScale = 1;
+        profile = Object.assign({}, DEFAULT_PROFILE);
+        document.getElementById('voiceSpeed').value = '1';
+        try {
+          localStorage.setItem(STORAGE_KEYS.mode, 'simple');
+          localStorage.setItem(STORAGE_KEYS.fontScale, '1');
+          localStorage.removeItem(STORAGE_KEYS.profile);
+        } catch (e) {}
+        applyFontScale();
+        applyMode();
+        applyProfileToUI();
+        window.selectPreset('1');
+        document.getElementById('sampleOutputBox').classList.remove('show');
+        selectLoc('1');
+        showToast('Đã khôi phục mặc định: Chế Độ Nhàn Thân, cỡ chữ 18px, Lộc 1.');
+      };
+
+      window.triggerEmergencyStop = function () {
+        window.stopSpeech();
+        document.getElementById('guideModal').classList.remove('open');
+        showToast('🛑 Đã dừng khẩn cấp toàn bộ âm thanh & hộp thoại an toàn (Ctrl + Shift + Q).');
+      };
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.ctrlKey && ev.shiftKey && (ev.key === 'Q' || ev.key === 'q')) {
+          ev.preventDefault();
+          window.triggerEmergencyStop();
+        } else if (ev.key === 'Escape') {
+          if (document.getElementById('guideModal').classList.contains('open')) {
+            window.closeGuide60();
+          }
+        }
+      });
+
+      // Clean standalone HTML export
+      window.downloadSelfHtml = function () {
+        const clone = document.documentElement.cloneNode(true);
+        const modal = clone.querySelector('#guideModal');
+        if (modal) modal.classList.remove('open');
+        const toast = clone.querySelector('#toast');
+        if (toast) {
+          toast.classList.remove('show');
+          toast.textContent = '';
+        }
+        const vBtn = clone.querySelector('#voiceToggleBtn');
+        if (vBtn) {
+          vBtn.classList.remove('speaking');
+          vBtn.textContent = '🔊 Nghe Đọc Trang Này';
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Cam-Nang-6-Trang-Loc-BSVuong.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+        showToast('Đã tải tệp Cam-Nang-6-Trang-Loc-BSVuong.html về máy để đọc offline!');
+      };
+
+      // Close modal when clicking backdrop
+      document.getElementById('guideModal').addEventListener('click', function (ev) {
+        if (ev.target === ev.currentTarget) {
+          window.closeGuide60();
+        }
+      });
+
+      // Init
+      loadState();
+      applyFontScale();
+      applyMode();
+      applyProfileToUI();
+      bindChecklist();
+    })();
+  </script>
+</body>
+</html>
