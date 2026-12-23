@@ -837,10 +837,149 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Clinic Prompt Workbench (5 Thực Chiến Tasks) */
+    .clinic-panel {
+      background: #ffffff;
+      border: 2px solid #9dd5be;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .clinic-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .clinic-tab {
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--brand-deep);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 10px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clinic-tab:hover {
+      background: var(--bg-soft);
+      border-color: var(--brand-bright);
+    }
+
+    .clinic-tab.active {
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-color: var(--brand-deep);
+      box-shadow: 0 5px 14px rgba(11, 57, 50, 0.22);
+    }
+
+    .clinic-sub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .clinic-sub-pill {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--brand-deep);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .clinic-sub-pill:hover { background: var(--bg-soft); }
+
+    .clinic-sub-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #6b4203;
+    }
+
+    .clinic-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .clinic-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clinic-field label {
+      font-weight: 800;
+      color: var(--brand-deep);
+    }
+
+    .clinic-field input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .clinic-special-note {
+      display: none;
+      background: #fff8e6;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: #6b4203;
+    }
+
+    .clinic-special-note.show { display: block; }
+
+    .clinic-output {
+      background: var(--bg-soft);
+      border: 1.5px solid #9dd5be;
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .quick-fact-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .quick-fact-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f6f9ff;
+      border: 1px solid #c6d5f6;
+    }
+
+    .quick-fact-text {
+      font-weight: 600;
+      color: var(--text-main);
+      flex: 1 1 320px;
+    }
+
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .tag-row { justify-content: center; }
-      .preset-grid, .deep-grid, .contrast-pair { grid-template-columns: 1fr; }
+      .preset-grid, .deep-grid, .contrast-pair, .clinic-inputs { grid-template-columns: 1fr; }
       .loc-page { padding: 20px; }
     }
   </style>
@@ -952,6 +1091,51 @@
       </div>
     </section>
 
+    <!-- Clinic Prompt Workbench -->
+    <section class="clinic-panel" id="clinicPanel" aria-labelledby="clinicPanelTitle">
+      <h2 class="panel-title" id="clinicPanelTitle">🦷 Ngăn Mẫu Lệnh Phòng Khám Bác Sĩ Vương (5 Tác Vụ Thực&nbsp;Chiến)</h2>
+      <p class="panel-desc">Chọn đúng việc Bác đang cần xử lý, gõ nhanh tên bạn đọc hoặc chủ đề (nếu có) rồi bấm <strong>Copy</strong> dùng ngay theo đúng văn phong mộc mạc và chuẩn an toàn y&nbsp;khoa.</p>
+
+      <div class="clinic-tabs" role="tablist" aria-label="Chọn tác vụ phòng khám">
+        <button class="clinic-tab active" type="button" data-clinic="fb" onclick="selectClinicTask('fb')">💬 Trả lời bình luận Facebook</button>
+        <button class="clinic-tab" type="button" data-clinic="mid" onclick="selectClinicTask('mid')">🦷 Kiểm duyệt bài &amp; ảnh MID</button>
+        <button class="clinic-tab" type="button" data-clinic="zalo_oa" onclick="selectClinicTask('zalo_oa')">📢 Soạn thông báo Zalo OA</button>
+        <button class="clinic-tab" type="button" data-clinic="schedule" onclick="selectClinicTask('schedule')">🗓️ Lịch đăng 08:30 &amp; 3 kênh FB</button>
+        <button class="clinic-tab" type="button" data-clinic="aftercare" onclick="selectClinicTask('aftercare')">📞 Dặn dò bệnh nhân sau khám</button>
+      </div>
+
+      <div class="clinic-sub-pills" id="clinicFbTypes" aria-label="Chọn loại bình luận Facebook">
+        <button class="clinic-sub-pill active" type="button" data-fb-type="thanks" onclick="selectFbType('thanks')">❤️ Khen / Thả tim</button>
+        <button class="clinic-sub-pill" type="button" data-fb-type="mid_qa" onclick="selectFbType('mid_qa')">🦷 Hỏi kiến thức MID</button>
+        <button class="clinic-sub-pill" type="button" data-fb-type="red_flag" onclick="selectFbType('red_flag')">🚨 Cảnh báo đỏ / Hỏi thuốc</button>
+      </div>
+
+      <div class="clinic-inputs">
+        <div class="clinic-field">
+          <label for="clinicReaderInput">Tên bạn đọc / Bệnh nhân (bỏ trống nếu chưa cần)</label>
+          <input id="clinicReaderInput" type="text" placeholder="Ví dụ: Cô Lan, Chú Hùng, Cỏ May" oninput="renderClinicPrompt()">
+        </div>
+        <div class="clinic-field">
+          <label for="clinicTopicInput">Chủ đề / Nội dung cần xử lý</label>
+          <input id="clinicTopicInput" type="text" placeholder="Ví dụ: ê buốt răng khi uống lạnh, bài NT-30, lịch khám" oninput="renderClinicPrompt()">
+        </div>
+      </div>
+
+      <div class="clinic-special-note" id="clinicSpecialNote">
+        💛 Lưu ý người nhà: <strong>Cỏ May</strong> là mỹ danh của vợ Bác Vương — chỉ trả lời ngắn gọn đúng câu <strong>“Cảm ơn em nhiều.”</strong>, không thêm lời khách sáo hay thông tin phòng khám.
+      </div>
+
+      <div class="clinic-output" id="clinicOutputBox">
+        <span class="sample-label" id="clinicOutputLabel">💬 Câu trả lời mẫu sẵn sàng dán:</span>
+        <p class="sample-text" id="clinicOutputText"></p>
+        <div class="preset-actions" style="margin-bottom:0;">
+          <button class="btn-deep" type="button" onclick="copyTextById('clinicOutputText', this)">📋 Copy Lệnh / Câu Trả Lời Ngay</button>
+          <button class="tb-btn" type="button" onclick="speakElementText('clinicOutputText')">🔊 Nghe Đọc Nội Dung Này</button>
+          <button class="tb-btn" type="button" onclick="clearClinicInputs()">🧹 Xóa Ô Nhập Nhanh</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Deep Mode Panel (Iceberg Hidden By Default) -->
     <section class="deep-panel" id="deepPanel" aria-label="Khu vực Mở Rộng Chuyên Sâu">
       <h2 class="panel-title" style="color:#1c3d8a;">⚙️ Mở Rộng Chuyên Sâu — Cá Nhân Hóa, Khiên Bảo Mật &amp; Kiến Trúc 3 Ngăn</h2>
@@ -1013,12 +1197,31 @@
           <tbody>
             <tr><td><strong>9222</strong></td><td>Zalo Web</td><td>Hồ sơ độc lập <code>Port_9222</code></td></tr>
             <tr><td><strong>9223</strong></td><td>Facebook / Fanpage</td><td>Hồ sơ độc lập <code>Port_9223</code></td></tr>
+            <tr><td><strong>9224</strong></td><td>Quản trị Web &amp; GitHub</td><td>Hồ sơ độc lập <code>Port_9224</code></td></tr>
             <tr><td><strong>9225</strong></td><td>Nghiên cứu / Dự phòng</td><td>Hồ sơ độc lập <code>Port_9225</code></td></tr>
             <tr><td><strong>9226</strong></td><td>Zalo OA (Phòng khám)</td><td>Hồ sơ độc lập <code>Port_9226</code></td></tr>
             <tr><td><strong>9227</strong></td><td>TikTok / Video Studio</td><td>Hồ sơ độc lập <code>Port_9227</code></td></tr>
             <tr><td><strong>9230</strong></td><td>Cổng sạch KC2027.life</td><td>Cổng mặc định theo <code>config.mau.json</code></td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="deep-subcard">
+        <h3 style="color:#1c3d8a;margin-bottom:6px;">📌 Thẻ Tra Nhanh Phòng Khám Bác Sĩ Vương (Copy 1 Chạm)</h3>
+        <div class="quick-fact-grid">
+          <div class="quick-fact-item">
+            <span class="quick-fact-text" id="factClinicContact">Bác sĩ Trịnh Công Vương · ĐT &amp; Zalo: 0912 343 858 · Số 15 Võ Nguyên Giáp, P. Đức Xuân, Thái Nguyên</span>
+            <button class="copy-btn" type="button" onclick="copyTextById('factClinicContact', this)">📋 Copy</button>
+          </div>
+          <div class="quick-fact-item">
+            <span class="quick-fact-text" id="factClinicLinks">Website Nha sĩ Vương: https://tcvuong6-wq.github.io/bsvuong-web/ · Zalo OA Bác Sỹ Vương - Nha Khoa Và Cuộc Sống: https://zalo.me/1715041693785301489</span>
+            <button class="copy-btn" type="button" onclick="copyTextById('factClinicLinks', this)">📋 Copy</button>
+          </div>
+          <div class="quick-fact-item">
+            <span class="quick-fact-text" id="factFbChannels">3 kênh Facebook cố định: 61584067525360 · 61594599253941 · 61573412887310 (Nha sĩ Vương - Chia sẻ sức khỏe răng miệng)</span>
+            <button class="copy-btn" type="button" onclick="copyTextById('factFbChannels', this)">📋 Copy</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1228,7 +1431,7 @@
       </div>
       <div id="guideSpeakContent">
         <div class="guide-step"><strong>Bước 1 — Nghe đọc &amp; chỉnh cỡ chữ:</strong> Bác bấm nút <strong>A+</strong> nếu muốn chữ to hơn (chữ mặc định đã là 18px). Bấm <strong>Nghe Đọc Trang Này</strong> để máy đọc chậm rãi bằng tiếng Việt.</div>
-        <div class="guide-step"><strong>Bước 2 — Dùng ngay 3 Mẫu có sẵn:</strong> Ở <strong>Chế Độ Nhàn Thân</strong>, bác chọn 1 trong 3 mẫu rồi bấm <strong>Chạy Thử Mẫu Ngay</strong>, sau đó bấm <strong>Copy Câu Lệnh Mẫu</strong> là dùng được liền.</div>
+        <div class="guide-step"><strong>Bước 2 — Dùng ngay 3 Mẫu &amp; Ngăn Phòng Khám:</strong> Ở <strong>Chế Độ Nhàn Thân</strong>, bác chọn 1 trong 3 mẫu rồi bấm <strong>Chạy Thử Mẫu Ngay</strong>; hoặc kéo xuống <strong>Ngăn Mẫu Lệnh Phòng Khám Bác Sĩ Vương</strong> (5 tác vụ thực chiến: trả lời bình luận Facebook, kiểm duyệt bài và ảnh MID, soạn thông báo Zalo OA, lịch đăng 08:30 và 3 kênh Facebook, dặn dò bệnh nhân sau khám) rồi bấm <strong>Copy</strong> dùng ngay.</div>
         <div class="guide-step"><strong>Bước 3 — Lật 6 Trang Lộc &amp; tải đọc offline:</strong> Bác bấm lần lượt Lộc 1, 2, 3, 5, 6, 8 để xem trọn bộ. Bấm <strong>Tải HTML</strong> để lưu về máy mở không cần mạng. Khi cần dừng giọng đọc ngay lập tức, bác bấm phím <strong>Ctrl + Shift + Q</strong> hoặc nút <strong>Mặc Định</strong>.</div>
       </div>
       <div class="link-row" style="margin-top:16px;">
@@ -1260,6 +1463,8 @@
 
       let currentLoc = '1';
       let selectedPreset = '1';
+      let selectedClinicTask = 'fb';
+      let selectedFbType = 'thanks';
       let isDeepMode = false;
       let fontScale = 1;
       let profile = Object.assign({}, DEFAULT_PROFILE);
@@ -1392,6 +1597,7 @@
         if (document.getElementById('sampleOutputBox').classList.contains('show')) {
           window.runSelectedPreset(true);
         }
+        window.renderClinicPrompt();
         showToast('Đã lưu thông tin cá nhân hóa cho ' + profile.name + '.');
       };
 
@@ -1439,11 +1645,125 @@
         }
       };
 
+      function isCoMayName(rawName) {
+        const cleaned = (rawName || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        return cleaned === 'cỏ may' || cleaned === 'co may';
+      }
+
+      window.selectClinicTask = function (taskKey) {
+        selectedClinicTask = taskKey;
+        document.querySelectorAll('.clinic-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.clinic === taskKey);
+        });
+        window.renderClinicPrompt();
+      };
+
+      window.selectFbType = function (typeKey) {
+        selectedFbType = typeKey;
+        document.querySelectorAll('.clinic-sub-pill').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.fbType === typeKey);
+        });
+        window.renderClinicPrompt();
+      };
+
+      window.clearClinicInputs = function (silent) {
+        const readerEl = document.getElementById('clinicReaderInput');
+        const topicEl = document.getElementById('clinicTopicInput');
+        if (readerEl) readerEl.value = '';
+        if (topicEl) topicEl.value = '';
+        window.renderClinicPrompt();
+        if (!silent) {
+          showToast('Đã xóa ô nhập nhanh của ngăn Phòng Khám.');
+        }
+      };
+
+      window.renderClinicPrompt = function () {
+        const readerEl = document.getElementById('clinicReaderInput');
+        const topicEl = document.getElementById('clinicTopicInput');
+        const fbTypesEl = document.getElementById('clinicFbTypes');
+        const noteEl = document.getElementById('clinicSpecialNote');
+        const labelEl = document.getElementById('clinicOutputLabel');
+        const textEl = document.getElementById('clinicOutputText');
+        if (!labelEl || !textEl) return;
+
+        const rawReader = readerEl ? readerEl.value.trim() : '';
+        const reader = rawReader || '<Tên bạn đọc>';
+        const rawTopic = topicEl ? topicEl.value.trim() : '';
+        const topic = rawTopic || '[điền chủ đề hoặc mã bài, ví dụ: ê buốt răng / NT-30]';
+
+        if (fbTypesEl) {
+          fbTypesEl.style.display = selectedClinicTask === 'fb' ? 'flex' : 'none';
+        }
+        if (noteEl) {
+          noteEl.classList.remove('show');
+        }
+
+        if (selectedClinicTask === 'fb') {
+          if (isCoMayName(rawReader)) {
+            if (noteEl) noteEl.classList.add('show');
+            labelEl.textContent = '💛 Ngoại lệ người nhà (Cỏ May — vợ Bác Vương):';
+            textEl.textContent = 'Cảm ơn em nhiều.';
+            return;
+          }
+          if (selectedFbType === 'thanks') {
+            labelEl.textContent = '❤️ Mẫu trả lời bình luận khen / thả tim (style_mau_bsvuong.md):';
+            textEl.textContent =
+              reader + ': Cảm ơn ' + reader + ' nhiều nhé! Mời bạn ghé thăm Website Nha sĩ Vương (https://tcvuong6-wq.github.io/bsvuong-web/) để xem thêm kiến thức giữ răng thật và góp ý cho mình nhé.\n' +
+              '(Bản ngắn nếu chỉ thả tim/sticker: ' + reader + ': Cảm ơn ' + reader + ' nhiều nhé!)';
+            return;
+          }
+          if (selectedFbType === 'mid_qa') {
+            labelEl.textContent = '🦷 Câu lệnh soạn trả lời câu hỏi kiến thức MID:';
+            textEl.textContent =
+              'Bạn là trợ lý biên tập phản hồi của Bác sĩ Trịnh Công Vương theo style_mau_bsvuong.md. Hãy soạn câu trả lời bình luận Facebook gửi "' + reader + '" về chủ đề: ' + topic + '.\n' +
+              'Yêu cầu bắt buộc: mở đầu đúng "' + reader + ': ...", giọng mộc mạc, chân thành, điềm đạm và dễ hiểu; giải đáp ngắn gọn theo triết lý Nha khoa can thiệp tối thiểu (MID); kèm thông tin liên hệ ĐT & Zalo 0912 343 858 · Số 15 Võ Nguyên Giáp, P. Đức Xuân, Thái Nguyên; và nhắc rõ thông tin mang tính tham khảo, không thay thế thăm khám trực tiếp.';
+            return;
+          }
+          labelEl.textContent = '🚨 Mẫu cảnh báo đỏ / từ chối kê đơn qua mạng:';
+          textEl.textContent =
+            'Bạn là trợ lý an toàn y khoa của Bác sĩ Trịnh Công Vương theo style_mau_bsvuong.md. Hãy soạn phản hồi gửi "' + reader + '" liên quan đến tình huống: ' + topic + '.\n' +
+            'Yêu cầu bắt buộc: mở đầu đúng "' + reader + ': ...", tuyệt đối KHÔNG kê đơn thuốc qua mạng; khuyên đi khám hoặc cấp cứu y tế trực tiếp ngay nếu có dấu hiệu nguy hiểm (sưng to, sốt, đau dữ dội, khó nuốt hoặc chảy máu không cầm); để lại số ĐT & Zalo 0912 343 858 để được hỗ trợ nếu ở Thái Nguyên.';
+          return;
+        }
+
+        if (selectedClinicTask === 'mid') {
+          labelEl.textContent = '🦷 Câu lệnh kiểm duyệt bài viết & ảnh minh họa MID:';
+          textEl.textContent =
+            'Hãy kiểm duyệt toàn diện bài viết và hình ảnh minh họa về "' + topic + '" trên D:\\bsvuong-web theo tiêu chuẩn bắt buộc:\n' +
+            '1) Đúng giải phẫu răng – hàm – mặt (số và hướng chân răng, bản đồ miệng ống tủy Krasner & Rankow: MB1, MB2, DB dịch về phía khẩu cái và trung tâm hơn MB1, P; đủ thứ tự răng trên cung hàm).\n' +
+            '2) Tuân thủ triết lý Nha khoa can thiệp tối thiểu (MID): bảo tồn ngà quanh cổ răng (PCD), phục hồi dán dính Onlay/Overlay khít sát không hở khe/overhang, răng sau nội nha thể hiện đã trám bít ống tủy kín 3 chiều.\n' +
+            '3) Chữ trên ảnh tiếng Việt có dấu chuẩn, tương phản cao, không đè/cắt chữ; kiểm tra đã cập nhật đủ 3 nơi trong assets/js/articles-data.js (ARTICLE_DATA, FEATURED_ARTICLE_IDS, ARTICLE_CARD_META) và thêm tham số ?v=YYYYMMDD nếu thay ảnh cùng tên.';
+          return;
+        }
+
+        if (selectedClinicTask === 'zalo_oa') {
+          labelEl.textContent = '📢 Câu lệnh soạn thông báo / chia sẻ Zalo OA:';
+          textEl.textContent =
+            'Bạn là trợ lý truyền thông sức khỏe của Zalo OA "Bác Sỹ Vương - Nha Khoa Và Cuộc Sống" (OA ID: 1715041693785301489). Hãy soạn một bài thông báo hoặc chia sẻ ngắn về chủ đề: ' + topic + '.\n' +
+            'Yêu cầu: trình bày đúng 3 ý ngắn gọn dễ đọc trên điện thoại cho cô bác trung niên và cao tuổi, giọng gần gũi mộc mạc, không quảng cáo phô trương, không kê đơn thuốc qua mạng; cuối bài gắn Hotline/Zalo 0912 343 858 và địa chỉ Số 15 Võ Nguyên Giáp, P. Đức Xuân, Thái Nguyên.';
+          return;
+        }
+
+        if (selectedClinicTask === 'schedule') {
+          labelEl.textContent = '🗓️ Câu lệnh kiểm tra lịch đăng 08:30 & xuất bản 3 kênh Facebook:';
+          textEl.textContent =
+            'Hãy kiểm tra tệp D:\\bsvuong-web\\ban_nhap\\noi_nha\\trang_thai_dang_bai.json và rà soát lịch đăng định kỳ 08:30 sáng (chạy bù nếu thiếu) cho: ' + topic + ' (hoặc bài kế tiếp trong chuỗi 60 bài MID).\n' +
+            'Xác nhận đủ ảnh và nội dung chuẩn trong D:\\bsvuong-web\\images, cập nhật trang_thai_dang_bai.json, đồng bộ GitHub Pages (https://tcvuong6-wq.github.io/bsvuong-web/) và kiểm tra xuất bản đủ 3 kênh Facebook cố định (61584067525360, 61594599253941, 61573412887310 — Nha sĩ Vương - Chia sẻ sức khỏe răng miệng).';
+          return;
+        }
+
+        const patient = rawReader || '<Tên bệnh nhân>';
+        labelEl.textContent = '📞 Câu lệnh soạn tin nhắn hỏi thăm & dặn dò sau khám (Zalo 0912 343 858):';
+        textEl.textContent =
+          'Bạn là trợ lý chăm sóc bệnh nhân của ' + profile.name + '. Hãy soạn tin nhắn Zalo ngắn gửi "' + patient + '" để hỏi thăm và dặn dò sau khi khám/điều trị về: ' + topic + '.\n' +
+          'Yêu cầu: mở đầu "' + patient + ': ...", giọng ấm áp như người thân, chia đúng 3 ý dễ nhớ, tuyệt đối không kê đơn thuốc qua mạng, nhắc các dấu hiệu cần quay lại khám sớm và để lại Hotline/Zalo 0912 343 858 khi cần hỗ trợ.';
+      };
+
       function sanitizeForVoice(txt) {
         return (txt || '')
           .replace(/==>/g, ' chuyển sang ')
           .replace(/->/g, ' sang ')
-          .replace(/[<>•●▪▸★🌸⚡📋🛡️🛒🌟📜📘🔊⏹⬇️✍️🌑☀️💬🟢⚙️❓↩️✨🏃🦷🌐🛑🧹]/g, ' ')
+          .replace(/[<>•●▪▸★🌸⚡📋🛡️🛒🌟📜📘🔊⏹⬇️✍️🌑☀️💬🟢⚙️❓↩️✨🏃🦷🌐🛑🧹📢🗓️📞❤️🚨📌💛]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
@@ -1659,6 +1979,11 @@
         applyProfileToUI();
         window.selectPreset('1');
         document.getElementById('sampleOutputBox').classList.remove('show');
+        window.clearClinicInputs(true);
+        selectedClinicTask = 'fb';
+        selectedFbType = 'thanks';
+        window.selectClinicTask('fb');
+        window.selectFbType('thanks');
         selectLoc('1');
         showToast('Đã khôi phục mặc định: Chế Độ Nhàn Thân, cỡ chữ 18px, Lộc 1.');
       };
@@ -1695,6 +2020,10 @@
           vBtn.classList.remove('speaking');
           vBtn.textContent = '🔊 Nghe Đọc Trang Này';
         }
+        const cReader = clone.querySelector('#clinicReaderInput');
+        if (cReader) cReader.setAttribute('value', '');
+        const cTopic = clone.querySelector('#clinicTopicInput');
+        if (cTopic) cTopic.setAttribute('value', '');
         const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -1721,6 +2050,7 @@
       applyMode();
       applyProfileToUI();
       bindChecklist();
+      window.renderClinicPrompt();
     })();
   </script>
 </body>
