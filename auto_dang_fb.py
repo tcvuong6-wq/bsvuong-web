@@ -1,4 +1,4 @@
-# V6.1_SCROLL_PROOF
+# V7_SESSION_SAFE
 r"""
 Kịch bản tự động đăng bài + ảnh lên 3 kênh Facebook cố định của Nha khoa BS Trịnh Công Vương
 qua Chrome cục bộ (D:\bsvuong-web\chrome_fb_profile), đạt chuẩn chống lỗi tuyệt đối (V6_BULLETPROOF).
@@ -41,7 +41,61 @@ CHANNELS = [
 
 PROFILE_DIR = r"D:\bsvuong-web\chrome_fb_profile"
 DEBUG_DIR = r"D:\bsvuong-web\ban_nhap\noi_nha\logs"
+REPLY_LOCK = r"D:\bsvuong-web\ban_nhap\noi_nha\comment_reply.lock"
+LOG_FILE = r"D:\bsvuong-web\ban_nhap\noi_nha\nhat_ky_van_hanh.log"
+SESSION_ALERT_FILE = r"D:\bsvuong-web\ban_nhap\noi_nha\canh_bao_phien_fb.txt"
 TZ_VN = timezone(timedelta(hours=7))
+
+
+def _write_log(msg: str):
+    try:
+        os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+        ts = datetime.now(TZ_VN).strftime("%Y-%m-%d %H:%M:%S")
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"[{ts}] [AUTO_FB] {msg}\n")
+    except Exception:
+        pass
+
+
+def _is_pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", f"if (Get-Process -Id {pid} -ErrorAction SilentlyContinue) {{ 'ALIVE' }}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return "ALIVE" in (res.stdout or "")
+    except Exception:
+        return False
+
+
+def wait_for_reply_lock(max_wait_sec: int = 90) -> None:
+    """Chờ tác vụ quét bình luận (auto_tra_loi_fb.py) nhả khóa để không xung đột hồ sơ chrome_fb_profile."""
+    deadline = time.time() + max_wait_sec
+    while os.path.exists(REPLY_LOCK):
+        still_locked = False
+        try:
+            with open(REPLY_LOCK, "r", encoding="utf-8-sig") as f:
+                info = json.load(f)
+            old_pid = int(info.get("pid", 0))
+            if old_pid and old_pid != os.getpid() and _is_pid_alive(old_pid):
+                still_locked = True
+        except Exception:
+            try:
+                if (time.time() - os.path.getmtime(REPLY_LOCK)) < 900:
+                    still_locked = True
+            except Exception:
+                still_locked = False
+        if not still_locked:
+            break
+        if time.time() >= deadline:
+            print("  CANH_BAO: comment_reply.lock van dang hoat dong qua 90s -> tiep tuc than trong.")
+            _write_log("CANH_BAO: comment_reply.lock van dang hoat dong qua 90s.")
+            break
+        time.sleep(3)
 
 
 def cleanup_old_debug_images(days: int = 14):
@@ -57,15 +111,32 @@ def cleanup_old_debug_images(days: int = 14):
 
 
 def cleanup_profile_locks():
-    """Chỉ dọn tiến trình Chrome treo đang giữ đúng PROFILE_DIR và các file khóa."""
+    """Đóng êm ái tiến trình Chrome đang giữ PROFILE_DIR (flush cookie an toàn) rồi mới dọn khóa tồn dư."""
     try:
         ps_cmd = (
-            "Get-CimInstance Win32_Process | "
-            "Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*chrome_fb_profile*' } | "
-            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+            "$procs = @(Get-CimInstance Win32_Process | "
+            "Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*chrome_fb_profile*' -and $_.CommandLine -notlike '*--type=*' }); "
+            "if ($procs.Count -gt 0) { "
+            "  foreach ($pr in $procs) { "
+            "    $gp = Get-Process -Id $pr.ProcessId -ErrorAction SilentlyContinue; "
+            "    if ($gp -and $gp.MainWindowHandle -ne 0) { $gp.CloseMainWindow() | Out-Null }; "
+            "    & taskkill.exe /PID $pr.ProcessId *> $null "
+            "  }; "
+            "  for ($i = 0; $i -lt 20; $i++) { "
+            "    Start-Sleep -Milliseconds 500; "
+            "    $alive = @(Get-CimInstance Win32_Process | "
+            "      Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*chrome_fb_profile*' }); "
+            "    if ($alive.Count -eq 0) { break } "
+            "  }; "
+            "  $stuck = @(Get-CimInstance Win32_Process | "
+            "    Where-Object { $_.Name -eq 'chrome.exe' -and $_.CommandLine -like '*chrome_fb_profile*' }); "
+            "  if ($stuck.Count -gt 0) { "
+            "    foreach ($sp in $stuck) { Stop-Process -Id $sp.ProcessId -Force -ErrorAction SilentlyContinue } "
+            "  } "
+            "}"
         )
         subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(1)
+        time.sleep(0.5)
     except Exception:
         pass
     for fname in ("SingletonLock", "SingletonCookie", "SingletonSocket", "lockfile"):
@@ -78,6 +149,7 @@ def cleanup_profile_locks():
 
 
 def launch_browser_with_retry(p, permissions=None):
+    wait_for_reply_lock(90)
     last_err = None
     for attempt in range(1, 4):
         cleanup_profile_locks()
@@ -197,15 +269,44 @@ def login_mode():
         sys.exit(1)
 
 
+def is_fb_session_valid(ctx, page) -> tuple[bool, list[dict]]:
+    cookies = ctx.cookies("https://www.facebook.com")
+    has_c_user = any(c.get("name") == "c_user" for c in cookies)
+    cur_url = (page.url or "").lower()
+    blocked = any(
+        kw in cur_url
+        for kw in ("login", "checkpoint", "two_step_verification", "two_factor")
+    )
+    has_email_input = page.locator("input[name='email']").count() > 0
+    return (has_c_user and not blocked and not has_email_input), cookies
+
+
+def _check_cookie_expiry_and_clear_alert(cookies: list[dict]) -> None:
+    try:
+        if os.path.exists(SESSION_ALERT_FILE):
+            os.remove(SESSION_ALERT_FILE)
+    except Exception:
+        pass
+    now_ts = time.time()
+    for c in cookies:
+        name = c.get("name")
+        exp = float(c.get("expires") or -1)
+        if name in ("c_user", "xs") and exp > 0:
+            days_left = (exp - now_ts) / 86400.0
+            if days_left < 14:
+                _write_log(f"CANH_BAO_SAP_HET_HAN_FB: Cookie {name} chi con {days_left:.1f} ngay — nen dang nhap lam moi som.")
+
+
 def verify_session_only():
     with sync_playwright() as p:
         ctx = launch_browser_with_retry(p)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.goto("https://www.facebook.com", timeout=60000)
         page.wait_for_timeout(4000)
-        cookies = ctx.cookies("https://www.facebook.com")
-        has_c_user = any(c.get("name") == "c_user" for c in cookies)
-        logged = has_c_user and ("login" not in page.url) and (page.locator("input[name='email']").count() == 0)
+        logged, cookies = is_fb_session_valid(ctx, page)
+        if logged:
+            _check_cookie_expiry_and_clear_alert(cookies)
+        page.wait_for_timeout(1500)
         ctx.close()
     if logged:
         print("FB_SESSION_OK: Phien dang nhap Facebook hop le (c_user active).")
@@ -440,10 +541,34 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
         page.goto("https://www.facebook.com", timeout=60000)
         page.wait_for_timeout(4000)
 
-        if "login" in page.url or page.locator("input[name='email']").count() > 0:
-            print("CANH_BAO_DANG_NHAP: Facebook yeu cau dang nhap/2FA/CAPTCHA.")
+        logged, cookies = is_fb_session_valid(ctx, page)
+        if not logged:
+            print("CANH_BAO_DANG_NHAP: Phien Facebook het han hoac yeu cau dang nhap/2FA/CAPTCHA.")
+            _write_log("CANH_BAO_DANG_NHAP: Phien Facebook het han, dung ngay de tranh chay mu 3 kenh.")
+            try:
+                os.makedirs(os.path.dirname(SESSION_ALERT_FILE), exist_ok=True)
+                with open(SESSION_ALERT_FILE, "w", encoding="utf-8") as af:
+                    af.write(
+                        f"Phat hien luc: {datetime.now(TZ_VN).isoformat(timespec='seconds')}\n"
+                        "Trang thai: Phien dang nhap Facebook trong D:\\bsvuong-web\\chrome_fb_profile da het han.\n"
+                        "Khac phuc: Chay lenh `python -u D:\\bsvuong-web\\auto_dang_fb.py --login` va dang nhap 1 lan.\n"
+                    )
+            except Exception:
+                pass
+            if result_json:
+                payload = {
+                    "timestamp": datetime.now(TZ_VN).isoformat(timespec="seconds"),
+                    "fingerprint": fingerprint,
+                    "success_count": 0,
+                    "total": len(target_channels),
+                    "channels": {ch[1]: "session_expired" for ch in target_channels},
+                }
+                with open(result_json, "w", encoding="utf-8") as f:
+                    json.dump(payload, f, ensure_ascii=False, indent=2)
+            page.wait_for_timeout(1000)
             ctx.close()
             sys.exit(2)
+        _check_cookie_expiry_and_clear_alert(cookies)
 
         for idx_str, ch_key, name, url, target_name in target_channels:
             posted = False
@@ -583,6 +708,7 @@ def post_to_channels(text_file: str, image_path: str, selected_ids: list[str] | 
                 results.append(f"{name}: That bai sau 2 lan thu")
             channel_status[ch_key] = status_val
 
+        page.wait_for_timeout(1500)
         ctx.close()
 
     total = len(target_channels)

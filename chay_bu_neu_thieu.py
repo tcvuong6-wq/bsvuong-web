@@ -61,7 +61,7 @@ def main():
     # Kiểm tra nếu đang có tiến trình xuất bản khác chạy thì dừng an toàn
     if os.path.exists(pub.LOCK_FILE):
         try:
-            with open(pub.LOCK_FILE, "r", encoding="utf-8") as lf:
+            with open(pub.LOCK_FILE, "r", encoding="utf-8-sig") as lf:
                 old_pid = int(json.load(lf).get("pid", 0))
             if old_pid and pub._is_pid_alive(old_pid):
                 return

@@ -78,10 +78,34 @@ def _is_pid_alive(pid: int) -> bool:
         return False
 
 
+def _notify_windows_session_expired(code: str) -> None:
+    """Bắn thông báo Windows ngắn (không chặn tiến trình) khi phiên Facebook trong chrome_fb_profile hết hạn."""
+    try:
+        title = "Nha khoa BS Vuong - Can dang nhap lai Facebook"
+        msg = f"Phien Facebook da het han khi dang {code}. Hay chay auto_dang_fb.py --login."
+        ps = (
+            "Add-Type -AssemblyName System.Windows.Forms; "
+            "$n = New-Object System.Windows.Forms.NotifyIcon; "
+            "$n.Icon = [System.Drawing.SystemIcons]::Warning; "
+            "$n.Visible = $true; "
+            f"$n.ShowBalloonTip(10000, '{title}', '{msg}', [System.Windows.Forms.ToolTipIcon]::Warning); "
+            "Start-Sleep -Seconds 11; "
+            "$n.Dispose()"
+        )
+        subprocess.Popen(
+            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except Exception:
+        pass
+
+
 def acquire_publish_lock() -> bool:
     if os.path.exists(LOCK_FILE):
         try:
-            with open(LOCK_FILE, "r", encoding="utf-8") as f:
+            with open(LOCK_FILE, "r", encoding="utf-8-sig") as f:
                 info = json.load(f)
             old_pid = int(info.get("pid", 0))
             if old_pid and old_pid != os.getpid() and _is_pid_alive(old_pid):
@@ -569,6 +593,9 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
                 "--result-json", FB_RESULT_JSON,
             ])
             fb_exit = res.returncode
+            if fb_exit == 2:
+                write_log("CANH_BAO_DANG_NHAP_FB: Phien Facebook trong chrome_fb_profile het han -> can chay auto_dang_fb.py --login.")
+                _notify_windows_session_expired(target_code)
             if os.path.exists(FB_RESULT_JSON):
                 with open(FB_RESULT_JSON, "r", encoding="utf-8") as rf:
                     fb_res = json.load(rf)

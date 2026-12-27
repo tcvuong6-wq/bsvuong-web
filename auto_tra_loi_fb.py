@@ -111,12 +111,19 @@ def is_pid_alive(pid: int) -> bool:
 def wait_for_publish_lock(max_wait_sec: int = 90) -> bool:
     deadline = time.time() + max_wait_sec
     while PUBLISH_LOCK.exists():
+        still_locked = False
         try:
             info = json.loads(PUBLISH_LOCK.read_text(encoding="utf-8-sig"))
             pid = int(info.get("pid", 0))
-            if not pid or not is_pid_alive(pid):
-                break
+            if pid and is_pid_alive(pid):
+                still_locked = True
         except Exception:
+            try:
+                if (time.time() - PUBLISH_LOCK.stat().st_mtime) < 900:
+                    still_locked = True
+            except Exception:
+                still_locked = False
+        if not still_locked:
             break
         if time.time() >= deadline:
             write_log("BO_QUA: Tien trinh dang bai (publish.lock) van dang chay qua 90s. Se quet lai luot sau.")
@@ -128,7 +135,7 @@ def wait_for_publish_lock(max_wait_sec: int = 90) -> bool:
 def acquire_reply_lock() -> bool:
     if REPLY_LOCK.exists():
         try:
-            info = json.loads(REPLY_LOCK.read_text(encoding="utf-8"))
+            info = json.loads(REPLY_LOCK.read_text(encoding="utf-8-sig"))
             old_pid = int(info.get("pid", 0))
             if old_pid and old_pid != os.getpid() and is_pid_alive(old_pid):
                 write_log(f"CHONG_CHONG_CHEO: Dang co tien trinh tra loi binh luan khac chay (PID={old_pid}). Dung an toan.")
@@ -653,6 +660,7 @@ def run_auto_reply(scan_only: bool = False, visible: bool = False, max_scrolls: 
                                 pass
             finally:
                 try:
+                    time.sleep(1.5)
                     ctx.close()
                 except Exception:
                     pass
