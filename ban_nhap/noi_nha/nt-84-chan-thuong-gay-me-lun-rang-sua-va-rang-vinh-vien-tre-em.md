@@ -53,6 +53,8 @@ Nhiều răng trông ổn sau ngã nhưng tủy âm thầm thoái hóa. Cần t�
 | Răng bị lún thụt vào nướu | Không tự kéo; chụp phim kiểm tra hướng chóp với mầm vĩnh viễn | Đi khám ngay để bác sĩ đánh giá đặt lại nhẹ hoặc theo dõi tự trồi tùy độ đóng chóp |
 | Sau chấn thương vài tuần | Theo dõi **đổi màu, sưng nướu, mụn mủ** để bảo vệ mầm dưới | Theo dõi sống tủy định kỳ nhằm giúp chóp răng tiếp tục đóng kín |
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Trẻ té ngã vùng mặt kèm **bất tỉnh, nôn ói, chảy máu mũi/tai hoặc nghi gãy xương hàm** cần đưa đi cấp cứu bệnh viện ngay. **Răng sữa rơi ra ngoài TUYỆT ĐỐI KHÔNG cắm lại**; răng vĩnh viễn rơi ra cần cầm thân răng, ngâm sữa tươi lạnh và đến nha khoa ngay trong 30 phút.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

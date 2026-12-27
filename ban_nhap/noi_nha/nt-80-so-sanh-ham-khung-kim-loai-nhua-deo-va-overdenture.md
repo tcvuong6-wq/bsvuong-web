@@ -41,6 +41,8 @@ Dưới đây là so sánh thực tế **4 lựa chọn tháo lắp phổ biến
 - **Hàm dưới tiêu xương phẳng, hàm thường lỏng bật:** Cân nhắc **2 trụ Implant + `Overdenture`** (khi bệnh nền ổn định) — ít xâm lấn và tiết kiệm hơn hàm cố định 4–6 trụ.
 - **Chăm sóc chung:** Tháo rửa ngâm nước sạch mỗi đêm và tái khám **6–12 tháng/lần** để kiểm tra độ khít sát.
 
+> **Lưu ý sử dụng hàm giả an toàn:** Không tự mài chỉnh hàm tại nhà. Nếu hàm giả **lỏng đột ngột, cấn đau gây vết loét niêm mạc kéo dài trên 2 tuần** hoặc sưng lợi quanh răng trụ, cần mang hàm đến khám chỉnh sửa kịp thời.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

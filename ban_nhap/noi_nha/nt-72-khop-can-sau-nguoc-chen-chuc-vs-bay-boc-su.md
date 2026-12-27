@@ -41,6 +41,8 @@ Theo triết lý MID, nếu chân răng và thân răng còn nguyên vẹn, gi�
 | **An toàn cho tủy sống** | Rất cao, giữ nguyên tủy sống khỏe mạnh | Nguy cơ cao phải lấy tủy do mài đổi trục thân răng sâu |
 | **Ổn định khớp cắn lâu dài** | Lực nhai truyền dọc đúng trục chân răng, giảm mòn răng sớm | Dễ phát sinh lực xô ngang, quá tải khớp và chu kỳ thay chụp lặp lại |
 
+> **Lưu ý bảo tồn (MID):** Không nên mài nhỏ răng lành hàng loạt để bọc sứ thay thế chỉnh nha khi khớp cắn đang lệch. Nếu răng mòn phẳng nhanh, ê buốt hoặc đau mỏi khớp hàm, hãy khám bác sĩ để đánh giá khớp cắn và lập lộ trình bảo tồn.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

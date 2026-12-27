@@ -52,6 +52,8 @@ Trước khi gắn khí cụ, cần hoàn tất:
 | **Khả năng kiểm soát các ca khó** | Rất mạnh mẽ trong dựng trục răng đổ nghiêng nhiều, kéo răng xoay nặng, ca phức tạp | Hiệu quả tốt ở ca nhẹ đến trung bình; ca phức tạp có thể cần phối hợp minivis hoặc mắc cài từng phần |
 | **Sự phụ thuộc vào ý thức đeo** | Gắn cố định 24/7, lực tác động liên tục | Cần tự giác đeo đủ số giờ bác sĩ chỉ định mỗi ngày để đạt tiến độ |
 
+> **Lưu ý an toàn chỉnh nha:** Trước khi niềng răng ở tuổi 30–50, bắt buộc kiểm soát sạch viêm nha chu. Nếu xuất hiện đau buốt kéo dài, sưng lợi khu trú, bung mắc cài hoặc khay nứt/cấn lợi gây loét, cần báo bác sĩ chỉnh nha kiểm tra sớm.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

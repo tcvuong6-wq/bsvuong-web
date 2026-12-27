@@ -48,6 +48,8 @@ Với các bạn đồng nghiệp trẻ, hãy luôn hỏi thêm về *thói quen
 
 *(Người có bệnh nền như đái tháo đường, bệnh thận nên điều chỉnh thực đơn cùng bác sĩ nội khoa. Dinh dưỡng tốt luôn song hành, không thay thế chải răng 2 lần/ngày bằng kem Fluor và làm sạch kẽ răng.)*
 
+> **Lưu ý dinh dưỡng an toàn:** Chế độ ăn đủ Canxi, Vitamin D3–K2, Vitamin C hỗ trợ men răng và nướu khỏe, nhưng **không thay thế việc chải răng bằng kem có Fluor 2 lần/ngày** và khám răng định kỳ. Nếu ê buốt hoặc chảy máu lợi kéo dài dù ăn uống lành mạnh, cần đi khám tìm nguyên nhân thực thể.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

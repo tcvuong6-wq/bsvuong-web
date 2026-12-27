@@ -45,6 +45,8 @@ Chăm sóc duy trì SPT **không phải** là chà cao răng mạnh tay mỗi 3 
 
 Dù chưa tới lịch hẹn 3–4 tháng, cô bác vẫn cần quay lại khám sớm nếu thấy **lợi chảy máu thường xuyên hơn, sưng phồng cục bộ hoặc nổi mụn mủ cạnh chân răng, răng lung lay rõ hơn, đau nhức khi cắn, tụt lợi ê buốt tăng dần hoặc hơi thở hôi kéo dài**. Đặc biệt, nếu sưng mủ lan ra má/cổ, khó há miệng hay kèm sốt, cần đến cơ sở y tế xử trí cấp cứu nha khoa ngay.
 
+> **Dấu hiệu cần khám sớm:** Nếu giữa các kỳ duy trì 3–4 tháng thấy chảy máu nướu tái phát, đau âm ỉ, sưng cục lợi khu trú hoặc răng lung lay tăng lên, nên tái khám sớm hơn lịch hẹn để kiểm soát túi nha chu kịp thời.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

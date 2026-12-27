@@ -54,6 +54,8 @@ Cố giữ răng lung lay độ 3 thêm vài năm khiến ổ viêm mạn tính 
 
 **Dấu hiệu đỏ cần khám sớm/cấp cứu:** Sưng mủ kèm đau dữ dội, sưng lan má/sàn miệng, khó há miệng, sốt, hoặc răng quá lung lay dễ rơi vào đường thở khi ngủ.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Răng lung lay tăng nhanh kèm sưng nướu có mủ, đau nhức lan vùng mặt, sốt, há miệng hạn chế hoặc khó nuốt cần đi khám nha khoa hoặc cơ sở y tế ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

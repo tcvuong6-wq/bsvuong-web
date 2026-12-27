@@ -52,6 +52,8 @@ Bỏ một thói quen kéo dài hàng chục năm không hề dễ, nên theo ti
 
 **Dấu hiệu đỏ cần khám sớm:** Đau nhức dữ dội không giảm sau nhổ răng 3–5 ngày kèm hơi thở rất hôi, chảy mủ quanh chân răng hoặc quanh trụ Implant, sốt, sưng mặt; hoặc xuất hiện **mảng trắng/đỏ cứng, vết loét niêm mạc miệng quá 2 tuần không lành** cần khám tầm soát ngay.
 
+> **Dấu hiệu cần khám sớm:** Trụ Implant lung lay, đau nhói khi cắn, sưng đỏ quanh cổ trụ, tiết dịch/mủ hoặc có mảng trắng/đỏ bất thường trên niêm mạc miệng kéo dài quá **2 tuần** cần khám chuyên khoa sớm để tầm soát.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

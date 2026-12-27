@@ -48,6 +48,8 @@ Theo triết lý dự phòng chủ động của **Nha khoa can thiệp tối th
 
 Nếu có **đau tức ngực lan vai trái/cằm/hàm dưới, khó thở, vã mồ hôi lạnh, chóng mặt, méo miệng, nói ngọng hoặc yếu tay chân**, hãy **gọi cấp cứu 115 ngay** (đôi khi cơn đau tim biểu hiện như đau hàm dưới). Về nha khoa, sưng mủ kèm sốt, sưng lan mặt/cổ hoặc khó nuốt cũng cần xử trí khẩn.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Nướu chảy máu kéo dài, tụt lợi lộ chân răng, hơi thở hôi dai dẳng nên khám nha chu sớm. Nếu xuất hiện đau ngực, khó thở, yếu liệt nửa người hoặc méo miệng, gọi cấp cứu **115** ngay — tuyệt đối không chần chừ.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

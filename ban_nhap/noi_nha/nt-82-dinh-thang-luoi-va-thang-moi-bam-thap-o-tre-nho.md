@@ -42,6 +42,8 @@ Hơn nữa, **cắt thắng môi quá sớm** dễ để lại **mô sẹo xơ d
 | Thắng môi bám thấp ở trẻ 6–10 tuổi | Khe thưa hai răng cửa trên ("vịt xấu xí"), không viêm tụt lợi | **Theo dõi chờ mọc răng nanh vĩnh viễn (~10–12 tuổi)**; chụp phim nếu nghi răng dư |
 | Thắng môi gây tụt nướu / khe thưa tồn tại sau mọc răng nanh | Kéo trắng nhú lợi, khó vệ sinh, sưng viêm hoặc vẫn hở sau 12 tuổi | Cân nhắc tiểu phẫu **đúng thời điểm**, phối hợp chỉnh nha nếu cần |
 
+> **Dấu hiệu cần khám sớm:** Trẻ sơ sinh **khó ngậm bắt vú, sụt cân/chậm tăng cân, bú quá lâu gây đau rát đầu ti mẹ** hoặc trẻ lớn nói ngọng dai dẳng nên được bác sĩ nhi/răng hàm mặt đánh giá chức năng toàn diện trước khi quyết định can thiệp.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

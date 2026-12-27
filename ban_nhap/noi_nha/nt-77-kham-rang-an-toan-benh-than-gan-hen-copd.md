@@ -47,6 +47,8 @@ Căng thẳng, mùi vật liệu hoặc tư thế nằm phẳng dễ kích hoạ
 | **Gan mạn / xơ gan** | Men gan, tiểu cầu, xét nghiệm đông máu | Chậm chuyển hóa thuốc tê/giảm đau, chảy máu kéo dài | Gây tê tối thiểu, ưu tiên bảo tồn ít chảy máu, tránh thuốc hại gan |
 | **Hen suyễn / COPD** | **Thuốc xịt cắt cơn**, tiền sử đợt cấp | Co thắt phế quản, khó thở, sặc nước | **Tư thế ghế bán ngồi**, hẹn ngắn gọn, giảm lo âu, hút nước kỹ |
 
+> **Lưu ý an toàn bệnh nền:** **Không tự ý mua thuốc giảm đau nhóm NSAID** khi có bệnh thận mạn hoặc đang chạy thận. Nếu xuất hiện **khó thở cấp, khò khè không đáp ứng thuốc xịt, đau ngực, chảy máu không cầm hoặc sốt cao**, cần đưa đi cấp cứu ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

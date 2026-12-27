@@ -48,6 +48,8 @@ Chuẩn bị: bàn chải đầu nhỏ lông siêu mềm, gạc sạch (hoặc q
 | **Nhịp thở, toàn thân** | Tỉnh táo, môi hồng hào, không sốt | **Khó thở, thở nhanh khò khè**, **sốt mới xuất hiện**, lờ đờ mệt rũ |
 | **Khoang miệng** | Lợi hồng nhạt, hàm sạch khít | Sưng má, chảy mủ lợi, đau khiến bỏ ăn hoàn toàn |
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Người cao tuổi sau đột quỵ/Parkinson có **ho sặc thường xuyên khi ăn uống, sốt, thở nhanh, khó thở hoặc lờ đờ** cần đi khám cấp cứu sớm vì nguy cơ viêm phổi hít.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

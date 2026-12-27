@@ -48,6 +48,8 @@ Cắt bỏ phần lợi phồng mà không xử lý mảng bám dưới nướu 
 
 Cô bác cần đi khám sớm nếu lợi **chảy máu tự phát khó cầm, sưng nề một bên mặt, chảy mủ, đau nhức lan rộng, sốt, khó nuốt**; hoặc khối mô nướu **lớn nhanh bất thường, loét lâu lành, mặt sần cứng** để bác sĩ loại trừ các bệnh lý toàn thân như rối loạn huyết học hay tổn thương ác tính niêm mạc.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Nướu sưng phì đại che phủ thân răng, dễ chảy máu, đau nhức hoặc cản trở ăn nhai cần đi khám răng hàm mặt để phối hợp bác sĩ nội khoa điều chỉnh. **Tuyệt đối không tự ý ngưng thuốc huyết áp hoặc thuốc động kinh.**
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

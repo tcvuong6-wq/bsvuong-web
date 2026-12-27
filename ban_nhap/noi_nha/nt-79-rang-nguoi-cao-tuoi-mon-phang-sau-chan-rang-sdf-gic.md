@@ -42,6 +42,8 @@ Khi mặt nhai mòn phẳng lộ ngà vàng hoặc rạn men dọc thân răng, 
 | **Lỗ sâu cổ răng giắt thức ăn** | Trám **`GIC`** phóng thích Fluor (hoặc `SDF` + `GIC`) | Nhanh gọn, ít nhạy ẩm, êm ái | Giữ sạch nhẹ viền lợi, tái khám định kỳ |
 | **Mòn phẳng lộ ngà, mỏi hàm** | Dán dính nâng khớp bảo tồn | Hẹn ngắn 20–30 phút, ít mài răng | Hạn chế đồ cứng dai; cân nhắc máng bảo vệ |
 
+> **Lưu ý an toàn người cao tuổi:** Nếu răng mòn phẳng gây **đau tự phát về đêm, sưng nướu có mủ, lung lay tăng** hoặc mất mảng trám làm cấn lưỡi gây loét quá **2 tuần**, nên đưa ông bà đi khám sớm để bảo tồn và phòng nhiễm trùng.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

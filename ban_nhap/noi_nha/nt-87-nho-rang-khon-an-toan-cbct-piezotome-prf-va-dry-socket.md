@@ -39,6 +39,8 @@ Với các bạn đồng nghiệp trẻ, xin dành thêm vài phút dặn rõ qu
 | **Viêm ổ răng khô (Dry Socket)** | **Đau tăng vọt ngày thứ 3–4**, nhức sâu **lan lên tai, thái dương**; ổ răng trống mất cục máu đông, hôi miệng. | **Quay lại phòng khám sớm** để bơm rửa vô khuẩn và đặt thuốc dịu đau tại chỗ. Không tự nhét lá/thuốc dân gian. |
 | **Dấu hiệu đỏ cấp cứu** | **Sưng lan cổ/dưới cằm, phồng sàn miệng, khó nuốt, khó thở**, khít hàm nặng, sốt cao (≥ 38.5°C), chảy máu không cầm. | **Đến ngay bệnh viện cấp cứu gần nhất.** |
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Sau nhổ răng khôn, nếu **đau giật tăng mạnh vào ngày thứ 3–5 kèm mùi hôi** (nghi viêm ổ răng khô), **tê bì môi/cằm kéo dài, sốt cao, sưng má lan cổ, khó nuốt hoặc há miệng hạn chế**, cần quay lại bác sĩ khám xử trí ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

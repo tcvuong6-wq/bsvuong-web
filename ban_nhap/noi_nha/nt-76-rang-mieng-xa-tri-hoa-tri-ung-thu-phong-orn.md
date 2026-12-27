@@ -54,6 +54,8 @@ Trong và sau đợt xạ trị – hóa trị, triết lý **MID** ưu tiên b�
 - Nhìn hoặc sờ thấy **mảnh xương hàm lộ** màu trắng ngà hoặc xám.
 - Chảy dịch mủ qua lợi, hôi miệng nặng, tê môi cằm hoặc khít hàm tăng dần.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Người đang hoặc đã xạ trị vùng đầu cổ khi bị **loét niêm mạc nặng, đau xương hàm âm ỉ, lộ xương, sưng mặt, sốt hoặc khó nuốt** phải liên hệ ngay bác sĩ ung bướu và răng hàm mặt. Tuyệt đối **không tự nhổ răng** tại nơi chưa nắm rõ liều xạ trị.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

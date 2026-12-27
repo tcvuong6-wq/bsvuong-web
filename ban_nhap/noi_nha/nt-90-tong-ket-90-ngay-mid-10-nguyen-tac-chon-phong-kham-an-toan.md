@@ -34,6 +34,8 @@ Chúng ta đã đi trọn **90 bài viết y học chứng cứ** (`NT-01` → `
 | **Người lớn (18–59 tuổi)** | Giữ men – tủy sống, chặn viêm nha chu | Lấy cao răng **6 tháng/lần**, sạch kẽ mỗi tối | Trám dán có đê cao su, VPT, Onlay/Overlay sứ, máng nhai | Chảy máu lợi, ê kéo dài, giắt thức ăn |
 | **Cao tuổi (60+)** | An toàn bệnh nền, ăn nhai thoải mái | **3–6 tháng/lần**, luôn mang toa thuốc nền | Ngừa khô miệng, GIC/Fluor sâu chân răng, bảo trì Implant/hàm giả | Răng lung lay, **vết loét quá 14 ngày** |
 
+> **Lưu ý chọn cơ sở an toàn:** Ưu tiên cơ sở nha khoa có giấy phép hoạt động rõ ràng, quy trình **vô khuẩn dụng cụ đạt chuẩn**, chẩn đoán hình ảnh đầy đủ khi cần và tư vấn **bảo tồn răng thật minh bạch**. Khi có sưng mặt lan nhanh, sốt cao, khó nuốt hoặc chấn thương nặng, luôn đến cơ sở cấp cứu ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

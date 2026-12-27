@@ -71,6 +71,8 @@ Với trẻ 6–12 tuổi, cách bác sĩ giao tiếp quyết định phần l�
 - **Mức 2 — Khám chuyên khoa & chụp phim (2–4 tuần):** Răng cửa mọc lệch trong, răng sữa chắc cứng độ 0–1, khe thưa > 2–3 mm, mọc bất đối xứng hoặc nghi răng dư ngầm.
 - **Mức 3 — Ưu tiên khám sớm (1–2 tuần):** Có dấu hiệu **khóa khớp cắn ngược hàm trên**, khối gồ cứng vòm miệng, đau/sưng nướu hoặc răng vĩnh viễn mãi chưa xuống sau 7,5–8 tuổi.
 
+> **Dấu hiệu cần khám sớm:** Khi thấy răng vĩnh viễn mọc lệch trong ("răng cá mập") không tự đẩy rụng răng sữa sau vài tuần, kẽ giữa 2 răng cửa hàm trên hở rộng bất thường, hoặc răng cửa trên chậm mọc lệch bên so với bên kia, nên cho trẻ chụp phim tầm soát sớm.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

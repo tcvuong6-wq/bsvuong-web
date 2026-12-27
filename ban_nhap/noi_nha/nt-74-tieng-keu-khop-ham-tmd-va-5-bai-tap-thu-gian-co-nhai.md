@@ -35,6 +35,8 @@ Với phần lớn ca đau mỏi cơ nhai mức độ nhẹ do căng thẳng ho�
 4. **Ăn mềm tạm thời:** Trong 1–2 tuần đang mỏi, chọn cháo, súp, cá, đậu phụ, cắt nhỏ thức ăn; tránh kẹo cao su, đồ dai cứng và **nhai đều hai bên**.
 5. **Tránh mở miệng quá rộng đột ngột:** Khi ngáp to hãy đỡ nhẹ cằm bằng lòng bàn tay; hạn chế cắn nguyên quả táo lớn, không chống cằm hay kẹp điện thoại bằng vai.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** **Khóa hàm đột ngột không há hoặc không khép được miệng**, đau khớp hàm lan tai dữ dội, sưng vùng mang tai, sốt hoặc đau đầu bất thường kèm yếu liệt/mờ mắt cần khám chuyên khoa hoặc cấp cứu ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

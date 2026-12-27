@@ -45,6 +45,8 @@ Sâu răng và xói mòn men ở tuổi dậy thì không chỉ phụ thuộc v�
 | Máng ép nhiệt (Boil-and-bite) | Trung bình khá (ôm vừa hàm) | Tốt nếu ép đúng kỹ thuật | Học sinh chơi phong trào, trẻ đang thay răng nhanh |
 | Máng cá nhân hóa (Custom-fitted) | Rất cao (mỏng gọn, dễ thở, chắc chắn) | **Tối ưu nhất** | Chơi đối kháng thường xuyên (võ, bóng rổ, bóng đá), trẻ niềng răng |
 
+> **Lưu ý phòng ngừa học đường:** Máng bảo vệ thể thao (Mouthguard) cần vừa khít, không lỏng lẻo gây hóc khi vận động. Nếu trẻ bị va đập mạnh vào vùng miệng hoặc đau/chảy máu sau chấn thương thể thao, hãy khám răng và kiểm tra khớp hàm sớm.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

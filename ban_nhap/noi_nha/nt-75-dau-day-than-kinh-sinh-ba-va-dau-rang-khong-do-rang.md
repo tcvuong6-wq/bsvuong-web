@@ -44,6 +44,8 @@ Trước cơn đau vùng mặt nhưng **không có bệnh lý tại răng**, ngu
 - **Sốt cao, cứng cổ**, sưng mặt lan rộng hoặc đau sau chấn thương đầu mặt.
 - Khởi phát ở người trẻ hoặc **đau cả hai bên mặt**.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Đau giật như điện lan một bên mặt không rõ răng sâu, đau tăng khi rửa mặt/nói chuyện cần khám phân biệt nha khoa – thần kinh trước khi nhổ bất kỳ răng nào. Nếu kèm **sốt, yếu/méo mặt, mờ mắt hoặc đau đầu dữ dội đột ngột**, cần đi cấp cứu ngay.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

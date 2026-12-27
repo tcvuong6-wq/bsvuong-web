@@ -38,6 +38,8 @@ Có một sự thật lâm sàng ít người bệnh để ý: **một miếng C
 
 Tấm đê cao su giúp tách chiếc răng khỏi hơi thở, nước bọt và dịch nướu để keo dán bám chắc tối đa, đèn chiếu đều, đồng thời ngăn vụn vật liệu rơi vào họng. Với đồng nghiệp trẻ, hãy làm chủ **cách ly đê cao su, đắp từng lớp mỏng, tạo bờ rìa kín khít không dư bờ (overhang) và chỉnh khớp cắn chuẩn** trước khi chạy đua nhãn hiệu vật liệu.
 
+> **Lưu ý bảo tồn (MID):** Vật liệu trám bền nhất là vật liệu **phù hợp đúng kích thước lỗ sâu và lực nhai**. Nếu miếng trám cũ bị sứt mẻ, đổi màu viền hoặc giắt thức ăn một bên kéo dài, nên đi khám sớm trước khi sâu tái phát lan xuống tủy.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

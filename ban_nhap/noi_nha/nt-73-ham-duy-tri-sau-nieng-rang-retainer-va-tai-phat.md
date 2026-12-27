@@ -43,6 +43,8 @@ Nếu đeo dây duy trì cố định mặt trong, hãy ưu tiên làm sạch v�
 
 **Lịch tái khám kiểm tra độ khít:** Tái khám sau 1–3 tháng đầu, sau đó định kỳ 6 tháng/lần cùng lịch lấy cao răng để kiểm tra dây dán có bong, máng có nứt hay răng có xô lệch. Nếu máng cũ đột ngột **rất chặt, đau hoặc không sập khít**, đừng cố ép mà hãy đi khám để chỉnh lại an toàn.
 
+> **Lưu ý theo dõi sau niềng:** Nếu khay duy trì bị nứt, lỏng, mất hoặc dây duy trì mặt trong bị bong keo/cấn lưỡi, hãy liên hệ bác sĩ sớm trong vài ngày — tránh để quá lâu làm răng xô lệch tái phát.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

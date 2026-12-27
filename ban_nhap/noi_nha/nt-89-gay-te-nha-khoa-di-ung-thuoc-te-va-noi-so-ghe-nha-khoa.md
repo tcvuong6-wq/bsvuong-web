@@ -34,6 +34,8 @@ Người có **tăng huyết áp chưa ổn định, bệnh tim mạch, cường
 4. **Thống nhất tín hiệu "giơ tay tạm dừng":** Chỉ cần giơ nhẹ tay trái, bác sĩ sẽ dừng ngay lập tức — trả lại quyền kiểm soát giúp người bệnh hết cảm giác ngột ngạt hay bị động.
 5. **Nói trước – làm sau & chia nhỏ buổi hẹn:** Giải thích ngắn gọn từng bước bằng ngôn ngữ đời thường (*"giờ có chút nước phun mát để làm sạch"*), chọn khung giờ bạn khỏe khoắn nhất, chia buổi hẹn ngắn nếu cần và tránh tự ý uống thuốc an thần hay bỏ thuốc nền ở nhà. Với đồng nghiệp trẻ, hãy lắng nghe ngang tầm mắt, tập thói quen bơm chậm đúng kỹ thuật, theo dõi huyết áp khi cần và luôn kiểm tra định kỳ hộp cấp cứu phản vệ chuẩn trong phòng khám.
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Trước khi gây tê, luôn báo rõ **tiền sử dị ứng thuốc tê, bệnh tim mạch, huyết áp hoặc thuốc đang dùng**. Sau tiêm tê nếu xuất hiện **nổi mề đay toàn thân, khó thở, khàn tiếng, chóng mặt hoặc tim đập loạn**, cần báo ngay nhân viên y tế / cấp cứu **115**.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

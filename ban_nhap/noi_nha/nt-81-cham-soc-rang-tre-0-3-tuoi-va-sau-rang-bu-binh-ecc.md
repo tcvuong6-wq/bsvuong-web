@@ -45,6 +45,8 @@ Khi mọc răng, nướu trẻ thường sưng đỏ, ngứa ngáy, chảy dãi 
 | 6–12 tháng (mọc răng đầu tiên) | Bàn chải lông siêu mềm + kem Fluor bằng **hạt gạo** | Chải 2 lần/ngày; ngừng ngậm bình sữa ngủ đêm | **Khám răng lần đầu** (lúc 1 tuổi hoặc khi mọc răng đầu tiên) |
 | 1–3 tuổi (mọc răng hàm sữa) | Bàn chải đầu nhỏ + kem Fluor bằng **hạt gạo** | Bố mẹ chải giúp; tập uống cốc; hạn chế nước ngọt | Tái khám định kỳ **mỗi 6 tháng** |
 
+> **Dấu hiệu cần khám sớm / cấp cứu:** Trẻ dưới 3 tuổi bị **sốt cao ≥ 38,5°C kéo dài, bỏ bú/quấy khóc nhiều, phát ban, tiêu chảy** không nên mặc định là do mọc răng — hãy đưa trẻ đi khám nhi khoa ngay. Khi răng sữa có đốm trắng đục hoặc sưng lợi, cần khám nha khoa sớm.
+
 ---
 
 ## Thông điệp lâm sàng từ Bác sĩ Trịnh Công Vương

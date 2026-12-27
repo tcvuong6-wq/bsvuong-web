@@ -1,0 +1,52 @@
+# BÁO CÁO KIỂM DUYỆT Y KHOA & KỸ THUẬT — CHUỖI BÀI 61 ĐẾN 90 (NT-61 ĐẾN NT-90)
+
+- **Thời điểm cập nhật:** 27/12/2026 22:56 (giờ Việt Nam)
+- **Dự án:** Nha khoa Bác sĩ Trịnh Công Vương (`D:\bsvuong-web`)
+- **Phạm vi:** 30 bài bản thảo (`NT-61` → `NT-90`), ảnh minh họa trong `images/`, và trang xem trước [duyet_chuoi_nt61_nt90.html](file:///D:/bsvuong-web/ban_nhap/noi_nha/duyet_chuoi_nt61_nt90.html).
+- **Trạng thái xuất bản:** **CHƯA XUẤT BẢN** — Không sửa `trang_thai_dang_bai.json`, `assets/js/articles-data.js`, `index.html`, GitHub, Facebook hay Zalo. Đang chờ Bác sĩ Trịnh Công Vương phê duyệt.
+- **Tổng kết thực tế:** **30/30 bài viết đạt chuẩn (0 lỗi)** | **22/30 ảnh 3D đạt chuẩn kiểm định trực quan** | **8/30 ảnh chờ mở lại hạn ngạch (`HTTP 429`, hẹn tự chạy tiếp lúc ~03:51 sáng 28/12/2026)**.
+
+---
+
+## 1. Kết quả đợt chạy tự động 22:50 (27/12/2026)
+- Đã **tái tạo thành công `NT-63`** (bản mới không còn đường chỉ dẫn trống; bản cũ đã cách ly an toàn tại `D:\File_Trung_Lap_Cho_Xoa\nt-63-tieu-chan-rang-noi-tieu-va-ngoai-tieu_old_20261227.jpg`).
+- Đã **tạo mới & kiểm định đạt chuẩn 100% thêm 5 ảnh:** `NT-76`, `NT-78`, `NT-79`, `NT-80`, `NT-81`.
+- Đã chạm trần hạn ngạch `image-generator` (`HTTP 429 RESOURCE_EXHAUSTED`, reset sau ~4 giờ 49 phút) tại `NT-82`.
+- **Còn đúng 8 ảnh chưa tạo:** `NT-82`, `NT-84`, `NT-85`, `NT-86`, `NT-87`, `NT-88`, `NT-89`, `NT-90`.
+
+---
+
+## 2. Danh mục chi tiết 30 bài viết & trạng thái hình ảnh
+
+| Mã bài | Tên tệp ảnh | Kích thước | Dung lượng | Trạng thái ảnh |
+| :--- | :--- | :--- | :--- | :--- |
+| **NT-61** | `images/nt-61-sau-rang-tai-phat-duoi-mieng-tram-va-chup-su.jpg` | 1344×756 | 181 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-62** | `images/nt-62-mon-co-rang-hinh-chem-abfraction-va-khop-can.jpg` | 1344×756 | 158 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-63** | `images/nt-63-tieu-chan-rang-noi-tieu-va-ngoai-tieu.jpg` | 1344×756 | 161 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-64** | `images/nt-64-rang-e-buot-qua-cam-nga-khong-thay-lo-sau.jpg` | 1344×756 | 187 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-65** | `images/nt-65-chot-soi-thuy-tinh-va-tai-tao-cui-rang-bao-ton.jpg` | 1344×756 | 176 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-66** | `images/nt-66-rang-lung-lay-viem-nha-chu-va-nep-co-dinh-bao-ton.jpg` | 1344×756 | 168 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-67** | `images/nt-67-viem-nha-chu-va-benh-tim-mach-dot-quy.jpg` | 1344×756 | 175 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-68** | `images/nt-68-thuoc-la-thuoc-lao-vape-tan-pha-nuou-va-implant.jpg` | 1344×756 | 172 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-69** | `images/nt-69-phi-dai-loi-do-thuoc-huyet-ap-va-noi-tiet.jpg` | 1344×756 | 152 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-70** | `images/nt-70-cham-soc-duy-tri-nha-chu-spt-3-4-thang.jpg` | 1344×756 | 172 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-71** | `images/nt-71-nieng-rang-tuoi-30-50-va-chinh-nha-tien-phuc-hinh.jpg` | 1344×756 | 184 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-72** | `images/nt-72-khop-can-sau-nguoc-chen-chuc-vs-bay-boc-su.jpg` | 1344×756 | 157 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-73** | `images/nt-73-ham-duy-tri-sau-nieng-rang-retainer-va-tai-phat.jpg` | 1344×756 | 147 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-74** | `images/nt-74-tieng-keu-khop-ham-tmd-va-5-bai-tap-thu-gian-co-nhai.jpg` | 1344×756 | 152 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-75** | `images/nt-75-dau-day-than-kinh-sinh-ba-va-dau-rang-khong-do-rang.jpg` | 1344×756 | 204 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-76** | `images/nt-76-rang-mieng-xa-tri-hoa-tri-ung-thu-phong-orn.jpg` | 1344×756 | 147 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-77** | `images/nt-77-kham-rang-an-toan-benh-than-gan-hen-copd.jpg` | 1344×756 | 173 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-78** | `images/nt-78-cham-soc-rang-sau-dot-quy-parkinson-ngua-viem-phoi-hit.jpg` | 1344×756 | 180 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-79** | `images/nt-79-rang-nguoi-cao-tuoi-mon-phang-sau-chan-rang-sdf-gic.jpg` | 1344×756 | 202 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-80** | `images/nt-80-so-sanh-ham-khung-kim-loai-nhua-deo-va-overdenture.jpg` | 1344×756 | 181 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-81** | `images/nt-81-cham-soc-rang-tre-0-3-tuoi-va-sau-rang-bu-binh-ecc.jpg` | 1344×756 | 153 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-82** | `images/nt-82-dinh-thang-luoi-va-thang-moi-bam-thap-o-tre-nho.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-83** | `images/nt-83-rang-vinh-vien-moc-lech-trong-va-rang-du-ke-giua-mesiodens.jpg` | 1344×756 | 162 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-84** | `images/nt-84-chan-thuong-gay-me-lun-rang-sua-va-rang-vinh-vien-tre-em.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-85** | `images/nt-85-mang-bao-ve-the-thao-mouthguard-va-an-vat-hoc-duong.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-86** | `images/nt-86-so-sanh-tram-composite-gic-sinh-hoc-va-inlay-su.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-87** | `images/nt-87-nho-rang-khon-an-toan-cbct-piezotome-prf-va-dry-socket.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-88** | `images/nt-88-dinh-duong-nuoi-men-rang-loi-khoe-va-duong-cong-stephan.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-89** | `images/nt-89-gay-te-nha-khoa-di-ung-thuoc-te-va-noi-so-ghe-nha-khoa.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
+| **NT-90** | `images/nt-90-tong-ket-90-ngay-mid-10-nguyen-tac-chon-phong-kham-an-toan.jpg` | — | — | ⏳ Chờ mở lại hạn ngạch (~03:51 ngày 28/12/2026) |
