@@ -199,13 +199,13 @@ def parse_md(md_path: str) -> dict:
 
     code = slug[:5].upper()
     num = int(code.split("-")[1])
-    if num <= 18:
+    if num <= 18 or (61 <= num <= 65):
         category = "noi-nha"
-    elif num <= 22:
+    elif num <= 22 or (66 <= num <= 70):
         category = "nha-chu"
-    elif 36 <= num <= 43:
+    elif (36 <= num <= 43) or (76 <= num <= 80):
         category = "nguoi-cao-tuoi"
-    elif 46 <= num <= 53:
+    elif (46 <= num <= 53) or (81 <= num <= 85):
         category = "rang-tre-em"
     else:
         category = "du-phong"
