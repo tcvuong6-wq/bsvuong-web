@@ -112,7 +112,7 @@ def wait_for_publish_lock(max_wait_sec: int = 90) -> bool:
     deadline = time.time() + max_wait_sec
     while PUBLISH_LOCK.exists():
         try:
-            info = json.loads(PUBLISH_LOCK.read_text(encoding="utf-8"))
+            info = json.loads(PUBLISH_LOCK.read_text(encoding="utf-8-sig"))
             pid = int(info.get("pid", 0))
             if not pid or not is_pid_alive(pid):
                 break

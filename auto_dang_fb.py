@@ -145,23 +145,56 @@ def check_post_exists_on_timeline(page, url: str, fingerprint: str, reload_page:
 
 def login_mode():
     print("Dang mo Chrome de dang nhap Facebook 1 lan duy nhat...")
-    with sync_playwright() as p:
-        ctx = launch_browser_with_retry(p)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto("https://www.facebook.com", timeout=60000)
-        page.bring_to_front()
-        try:
-            for _ in range(1800):
-                page.wait_for_timeout(2000)
-                cookies = ctx.cookies("https://www.facebook.com")
-                if any(c.get("name") == "c_user" for c in cookies):
-                    print("Phat hien da dang nhap thanh cong (c_user)! Dang doi 5 giay de luu phien...")
-                    page.wait_for_timeout(5000)
-                    break
-        except Exception:
-            pass
-        ctx.close()
-    print("Da luu phien dang nhap thanh cong!")
+    lock_path = r"D:\bsvuong-web\ban_nhap\noi_nha\publish.lock"
+    logged_in = False
+    os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+    with open(lock_path, "w", encoding="utf-8") as lf:
+        json.dump(
+            {
+                "pid": os.getpid(),
+                "mode": "fb_login",
+                "started_at": datetime.now(TZ_VN).isoformat(timespec="seconds"),
+            },
+            lf,
+            ensure_ascii=False,
+        )
+    try:
+        with sync_playwright() as p:
+            ctx = launch_browser_with_retry(p)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://www.facebook.com", timeout=60000)
+            page.bring_to_front()
+            try:
+                for _ in range(1800):
+                    page.wait_for_timeout(2000)
+                    cookies = ctx.cookies("https://www.facebook.com")
+                    cur_url = (page.url or "").lower()
+                    blocked = any(
+                        kw in cur_url
+                        for kw in ("login", "checkpoint", "two_step_verification", "two_factor")
+                    )
+                    if any(c.get("name") == "c_user" for c in cookies) and not blocked:
+                        print("Phat hien da dang nhap thanh cong (c_user)! Dang doi 5 giay de luu phien...")
+                        page.wait_for_timeout(5000)
+                        logged_in = True
+                        break
+            except Exception as e:
+                print(f"CANH_BAO: Vong lap cho dang nhap ket thuc som: {e}")
+            try:
+                ctx.close()
+            except Exception:
+                pass
+    finally:
+        if os.path.exists(lock_path):
+            try:
+                os.remove(lock_path)
+            except Exception:
+                pass
+    if logged_in:
+        print("Da luu phien dang nhap thanh cong!")
+    else:
+        print("CHUA_LUU_DUOC_PHIEN: Cua so da dong truoc khi hoan tat dang nhap Facebook.")
+        sys.exit(1)
 
 
 def verify_session_only():
