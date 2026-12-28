@@ -17,7 +17,7 @@
 | 3 | Giọng văn Bác sĩ Trịnh Công Vương (40 năm kinh nghiệm) | **Đạt 30/30** | Điềm đạm, thân tình, dễ hiểu cho cô bác trung niên – cao tuổi và phụ huynh trẻ nhỏ. |
 | 4 | Thông tin định danh, địa chỉ, hotline, Website & Zalo OA | **Đạt 30/30** | Khớp 100%: Số 15 đường Võ Nguyên Giáp, Tổ 7, phường Đức Xuân, tỉnh Thái Nguyên · `0912 343 858` · `https://tcvuong6-wq.github.io/bsvuong-web/` · `https://zalo.me/1715041693785301489`. |
 | 5 | Chính tả, chuẩn Unicode NFC & tương thích `parse_md()` | **Đạt 30/30** | `parse_md()` pass 30/30 (0 lỗi), 0 thẻ HTML dư, đầy đủ mục `### Bài đăng Facebook / Zalo`. |
-| 6 | Ảnh minh họa `.jpg` chuẩn giải phẫu & kiểm định trực quan | **Đạt 30/30** | Tất cả `1344×756` JPEG RGB, chữ tiếng Việt chuẩn dấu, đã mở kiểm định trực quan 100% từng ảnh. Các bản cũ `NT-63`, `NT-73` & `NT-85` đã cách ly an toàn tại `D:\File_Trung_Lap_Cho_Xoa\`. |
+| 6 | Ảnh minh họa `.jpg` chuẩn giải phẫu & kiểm định trực quan | **Đạt 30/30** | Tất cả `1344×756` JPEG RGB, chữ tiếng Việt chuẩn dấu, đã mở kiểm định trực quan 100% từng ảnh. Các bản cũ `NT-63`, `NT-64`, `NT-73` & `NT-85` đã cách ly an toàn tại `D:\File_Trung_Lap_Cho_Xoa\`. |
 
 ---
 
@@ -28,7 +28,7 @@
 | **NT-61** | `images/nt-61-sau-rang-tai-phat-duoi-mieng-tram-va-chup-su.jpg` | 1344×756 | 181 KB | ✅ Đạt chuẩn giải phẫu & MID |
 | **NT-62** | `images/nt-62-mon-co-rang-hinh-chem-abfraction-va-khop-can.jpg` | 1344×756 | 158 KB | ✅ Đạt chuẩn giải phẫu & MID |
 | **NT-63** | `images/nt-63-tieu-chan-rang-noi-tieu-va-ngoai-tieu.jpg` | 1344×756 | 161 KB | ✅ Đạt chuẩn giải phẫu & MID |
-| **NT-64** | `images/nt-64-rang-e-buot-qua-cam-nga-khong-thay-lo-sau.jpg` | 1344×756 | 187 KB | ✅ Đạt chuẩn giải phẫu & MID |
+| **NT-64** | `images/nt-64-rang-e-buot-qua-cam-nga-khong-thay-lo-sau.jpg` | 1344×756 | 222 KB | ✅ Đạt chuẩn giải phẫu & MID (đã sửa 28/12/2026) |
 | **NT-65** | `images/nt-65-chot-soi-thuy-tinh-va-tai-tao-cui-rang-bao-ton.jpg` | 1344×756 | 176 KB | ✅ Đạt chuẩn giải phẫu & MID |
 | **NT-66** | `images/nt-66-rang-lung-lay-viem-nha-chu-va-nep-co-dinh-bao-ton.jpg` | 1344×756 | 168 KB | ✅ Đạt chuẩn giải phẫu & MID |
 | **NT-67** | `images/nt-67-viem-nha-chu-va-benh-tim-mach-dot-quy.jpg` | 1344×756 | 175 KB | ✅ Đạt chuẩn giải phẫu & MID |
