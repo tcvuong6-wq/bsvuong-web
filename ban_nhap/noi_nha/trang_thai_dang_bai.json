@@ -409,6 +409,20 @@
         "facebook_61573412887310",
         "zalo_cloud_cua_toi_sent"
       ]
+    },
+    {
+      "ma_bai": "NT-34",
+      "tieu_de": "NT-34: Đốm trắng sớm trên men răng (White Spot Lesions): Khi nào tái khoáng và thẩm thấu nhựa (Resin Infiltration) mà không cần khoan?",
+      "ngay_dang": "2026-12-28T08:30:58+07:00",
+      "kenh": [
+        "website",
+        "zalo_cloud_cua_toi_sent"
+      ],
+      "kenh_con_thieu": [
+        "facebook_61584067525360",
+        "facebook_61594599253941",
+        "facebook_61573412887310"
+      ]
     }
   ],
   "hang_cho_da_duyet": [
@@ -440,5 +454,5 @@
     "NT-59",
     "NT-60"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-27T09:26:48+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-28T08:30:58+07:00"
 }
