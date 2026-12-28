@@ -78,11 +78,9 @@ def _is_pid_alive(pid: int) -> bool:
         return False
 
 
-def _notify_windows_session_expired(code: str) -> None:
-    """Bắn thông báo Windows ngắn (không chặn tiến trình) khi phiên Facebook trong chrome_fb_profile hết hạn."""
+def _notify_windows_toast(title: str, msg: str) -> None:
+    """Bắn thông báo Windows ngắn (không chặn tiến trình)."""
     try:
-        title = "Nha khoa BS Vuong - Can dang nhap lai Facebook"
-        msg = f"Phien Facebook da het han khi dang {code}. Hay chay auto_dang_fb.py --login."
         ps = (
             "Add-Type -AssemblyName System.Windows.Forms; "
             "$n = New-Object System.Windows.Forms.NotifyIcon; "
@@ -100,6 +98,13 @@ def _notify_windows_session_expired(code: str) -> None:
         )
     except Exception:
         pass
+
+
+def _notify_windows_session_expired(code: str) -> None:
+    """Bắn thông báo Windows ngắn (không chặn tiến trình) khi phiên Facebook trong chrome_fb_profile hết hạn."""
+    title = "Nha khoa BS Vuong - Can dang nhap lai Facebook"
+    msg = f"Phien Facebook da het han khi dang {code}. Hay chay auto_dang_fb.py --login."
+    _notify_windows_toast(title, msg)
 
 
 def acquire_publish_lock() -> bool:
@@ -478,7 +483,7 @@ def check_all_drafts():
     print(f"TONG KET SAN SANG: {ok}/53 bai (NT-08..NT-60) | V8 articles-data.js: {v8_info}")
 
 
-def health_check():
+def health_check(notify_on_fail: bool = False):
     print("=== TONG KIEM TRA SUC KHOE HE THONG DANG BAI TU DONG (KHONG DANG BAI) ===")
     all_ok = True
     # 1. Drafts & V8 JS
@@ -516,6 +521,9 @@ def health_check():
         print("[5/6] Phien dang nhap Facebook: OK")
     else:
         print(f"[5/6] Phien dang nhap Facebook: LOI (exit={fb_res.returncode})")
+        if notify_on_fail:
+            write_log("CANH_BAO_SANG_0805: Phien Facebook het han truoc gio dang 08:30 -> can chay auto_dang_fb.py --login.")
+            _notify_windows_session_expired("TRUOC_0830_FB")
         all_ok = False
 
     # 6. Zalo Web session check
@@ -524,6 +532,12 @@ def health_check():
         print("[6/6] Phien dang nhap Zalo Web (My Documents / Cloud cua toi): OK")
     else:
         print(f"[6/6] Phien dang nhap Zalo Web: LOI (exit={zl_res.returncode})")
+        if notify_on_fail:
+            write_log("CANH_BAO_SANG_0805: Phien Zalo Web (Port_9222) het han truoc gio dang 08:30 -> can quet QR lai.")
+            _notify_windows_toast(
+                "Nha khoa BS Vuong - Can dang nhap lai Zalo Web",
+                "Phien Zalo Web (Port_9222) het han truoc gio dang 08:30. Hay mo cong 9222 quet QR.",
+            )
         all_ok = False
 
     print("\nKET_LUAN_SUC_KHOE:", "SAN_SANG_100%" if all_ok else "CO_CANH_BAO_CAN_XU_LY")
@@ -634,6 +648,9 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         if missing_all:
             entry["kenh_con_thieu"] = missing_all
 
+        prev_entry = next((x for x in st["da_dang"] if x.get("ma_bai") == target_code), None)
+        no_new_progress = bool(prev_entry and set(prev_entry.get("kenh", [])) == set(channels_done))
+
         st["da_dang"] = [x for x in st["da_dang"] if x.get("ma_bai") != target_code]
         st["da_dang"].append(entry)
 
@@ -646,11 +663,17 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         with open(STATUS_FILE, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=2)
 
-        # 7. Final Git push for status JSON
+        # 7. Final Git push for status JSON (bo qua commit thua neu khong co kenh moi nao thanh cong)
         commit_tag = "Hoan tat" if (fb_all_ok and (zalo_ok or skip_zalo)) else "Cap nhat mot phan"
-        final_sha = git_sync(
-            f"{commit_tag} xuat ban {target_code} (Web + {len(fb_verified_channels)}/3 FB + Zalo:{'OK' if zalo_ok else 'READY'}), tiep theo {st['thu_tu_tiep_theo']}"
-        ) if not skip_git else "SKIPPED"
+        if skip_git:
+            final_sha = "SKIPPED"
+        elif no_new_progress and not fb_all_ok:
+            write_log(f"GIT_SKIP_NO_PROGRESS: {target_code} van o trang thai {sorted(channels_done)}, bo qua commit lap lai.")
+            final_sha = "NO_NEW_PROGRESS"
+        else:
+            final_sha = git_sync(
+                f"{commit_tag} xuat ban {target_code} (Web + {len(fb_verified_channels)}/3 FB + Zalo:{'OK' if zalo_ok else 'READY'}), tiep theo {st['thu_tu_tiep_theo']}"
+            )
         remaining = len(st.get("hang_cho_da_duyet", []))
         write_log(
             f"KET_QUA {target_code} | Web:{final_sha} | FB:{len(fb_verified_channels)}/3 "
@@ -694,6 +717,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-30 va V8 JS")
     ap.add_argument("--health-check", action="store_true", help="Kiem tra toan dien he thong (khong dang bai)")
+    ap.add_argument("--notify-on-fail", action="store_true", help="Gui thong bao Windows neu phien FB/Zalo het han khi --health-check")
     ap.add_argument("--prepare-zalo", type=str, help="Dong goi bai + anh Zalo cho ma bai (vd: NT-07)")
     ap.add_argument("--publish", nargs="?", const="NEXT", help="Xuat ban bai tiep theo hoac ma bai chi dinh")
     ap.add_argument("--skip-fb", action="store_true", help="Bo qua buoc dang FB")
@@ -704,7 +728,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     if args.health_check:
-        health_check()
+        health_check(notify_on_fail=args.notify_on_fail)
     elif args.prepare_zalo:
         d = parse_md(find_draft_md(args.prepare_zalo.upper()))
         prepare_zalo_package(d)

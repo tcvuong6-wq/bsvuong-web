@@ -217,13 +217,20 @@ def launch_chrome_context(playwright, headless: bool = True):
     for attempt in range(1, 4):
         fb_pub.cleanup_profile_locks()
         try:
-            args = ["--disable-notifications", "--profile-directory=Default", "--window-size=1280,1000"]
+            args = [
+                "--disable-notifications",
+                "--profile-directory=Default",
+                "--window-size=1280,1000",
+                "--disable-blink-features=AutomationControlled",
+            ]
             if not headless:
                 args.append("--start-maximized")
             return playwright.chromium.launch_persistent_context(
                 user_data_dir=PROFILE_DIR,
                 channel="chrome",
                 headless=headless,
+                user_agent=fb_pub.get_chrome_user_agent(),
+                ignore_default_args=["--enable-automation"],
                 args=args,
             )
         except Exception as e:
@@ -662,6 +669,7 @@ def run_auto_reply(scan_only: bool = False, visible: bool = False, max_scrolls: 
                 try:
                     time.sleep(1.5)
                     ctx.close()
+                    time.sleep(1.5)
                 except Exception:
                     pass
 

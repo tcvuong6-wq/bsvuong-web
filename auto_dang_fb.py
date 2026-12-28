@@ -148,6 +148,40 @@ def cleanup_profile_locks():
                 pass
 
 
+_CACHED_CHROME_UA: str | None = None
+
+
+def get_chrome_user_agent() -> str:
+    """Trả về User-Agent Chrome thật khớp phiên bản cài đặt trên máy để đồng bộ giữa chế độ hiển thị và headless."""
+    global _CACHED_CHROME_UA
+    if _CACHED_CHROME_UA:
+        return _CACHED_CHROME_UA
+    major = "159"
+    try:
+        res = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                '(Get-Item "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe").VersionInfo.ProductVersion',
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        ver = (res.stdout or "").strip()
+        if ver and ver.split(".")[0].isdigit():
+            major = ver.split(".")[0]
+    except Exception:
+        pass
+    _CACHED_CHROME_UA = (
+        f"Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        f"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36"
+    )
+    return _CACHED_CHROME_UA
+
+
 def launch_browser_with_retry(p, permissions=None):
     wait_for_reply_lock(90)
     last_err = None
@@ -158,7 +192,14 @@ def launch_browser_with_retry(p, permissions=None):
                 "user_data_dir": PROFILE_DIR,
                 "channel": "chrome",
                 "headless": False,
-                "args": ["--start-maximized", "--disable-notifications", "--profile-directory=Default"],
+                "user_agent": get_chrome_user_agent(),
+                "ignore_default_args": ["--enable-automation"],
+                "args": [
+                    "--start-maximized",
+                    "--disable-notifications",
+                    "--profile-directory=Default",
+                    "--disable-blink-features=AutomationControlled",
+                ],
             }
             if permissions:
                 kwargs["permissions"] = permissions
