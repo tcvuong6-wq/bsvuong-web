@@ -3,7 +3,7 @@
 - **Thời điểm hoàn tất:** 28/12/2026 08:54 (giờ Việt Nam)
 - **Dự án:** Nha khoa Bác sĩ Trịnh Công Vương (`D:\bsvuong-web`)
 - **Phạm vi:** Trọn bộ **30 bài bản thảo (`NT-61` → `NT-90`)**, **30 ảnh minh họa 3D (`1344×756`, JPEG RGB)** trong `images/`, và trang xem trước [duyet_chuoi_nt61_nt90.html](file:///D:/bsvuong-web/ban_nhap/noi_nha/duyet_chuoi_nt61_nt90.html).
-- **Trạng thái xuất bản:** **CHƯA XUẤT BẢN — SẴN SÀNG TRÌNH BÁC SĨ TRỊNH CÔNG VƯƠNG PHÊ DUYỆT MỘT THỂ** (không sửa `trang_thai_dang_bai.json`, `assets/js/articles-data.js`, `index.html`, GitHub, Facebook hay Zalo).
+- **Trạng thái xuất bản:** **APPROVED & LOCKED — BS TRỊNH CÔNG VƯƠNG ĐÃ PHÊ DUYỆT TOÀN BỘ 30 BÀI & 30/30 ẢNH 3D (29/12/2026), ĐÃ CHUYỂN VÀO HÀNG CHỜ XUẤT BẢN ĐỊNH KỲ (`trang_thai_dang_bai.json`, `NT-61` → `NT-90`).**
 - **Tổng kết:** **30/30 bài viết đạt chuẩn (0 lỗi)** | **30/30 ảnh 3D đạt chuẩn kiểm định trực quan (0 lỗi)**.
 
 ---

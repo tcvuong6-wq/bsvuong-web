@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Công cụ xuất bản 1 chạm chuẩn MID cho dự án D:\bsvuong-web (Chuỗi 30 bài NT-01..NT-30).
+Công cụ xuất bản 1 chạm chuẩn MID cho dự án D:\bsvuong-web (Chuỗi 90 bài NT-01..NT-90).
 Phiên bản V3_BULLETPROOF:
-- `--check`: Kiểm tra sẵn sàng 23 bài NT-08..NT-30 và xác minh cú pháp JS của articles-data.js bằng engine V8 (Chrome headless).
+- `--check`: Kiểm tra sẵn sàng 83 bài NT-08..NT-90 và xác minh cú pháp JS của articles-data.js bằng engine V8 (Chrome headless).
 - `--health-check`: Kiểm tra sức khỏe toàn diện hệ thống không đăng bài (kho bài, V8 JS, phiên đăng nhập Facebook + Zalo, kết nối GitHub, cổng 8765, trạng thái hôm nay).
 - `--publish [NT-XX]` (tùy chọn `--force`): Xuất bản đồng bộ 5 điểm với bảo vệ nhiều lớp:
   1. Khóa chống chạy chồng chéo (`publish.lock`).
@@ -466,10 +466,10 @@ def is_entry_fully_completed(entry: dict) -> bool:
 
 
 def check_all_drafts():
-    print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-60 (53 BAI) ===")
+    print("=== KIEM TRA TOAN BO CHUOI NT-08 DEN NT-90 (83 BAI) ===")
     v8_info = verify_articles_js_integrity(use_v8=True)
     ok = 0
-    for i in range(8, 61):
+    for i in range(8, 91):
         code = f"NT-{i:02d}"
         try:
             d = parse_md(find_draft_md(code))
@@ -480,7 +480,7 @@ def check_all_drafts():
                 ok += 1
         except Exception as e:
             print(f"{code} | LOI: {e}")
-    print(f"TONG KET SAN SANG: {ok}/53 bai (NT-08..NT-60) | V8 articles-data.js: {v8_info}")
+    print(f"TONG KET SAN SANG: {ok}/83 bai (NT-08..NT-90) | V8 articles-data.js: {v8_info}")
 
 
 def health_check(notify_on_fail: bool = False):
@@ -570,7 +570,8 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
 
         target_code = (code or st["thu_tu_tiep_theo"]).upper()
         if target_code == "HOAN_TAT":
-            print("HOAN_TAT_CHUOI_30_BAI: Da xuat ban du 30/30 bai.")
+            total_n = int(st.get("tong_so_bai", 90))
+            print(f"HOAN_TAT_CHUOI_{total_n}_BAI: Da xuat ban du {total_n}/{total_n} bai.")
             return
 
         data = parse_md(find_draft_md(target_code))
@@ -655,7 +656,7 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
         st["da_dang"].append(entry)
 
         if fb_all_ok:
-            total_articles = int(st.get("tong_so_bai", 60))
+            total_articles = int(st.get("tong_so_bai", 90))
             st["thu_tu_tiep_theo"] = f"NT-{data['num'] + 1:02d}" if data["num"] < total_articles else "HOAN_TAT"
             st["hang_cho_da_duyet"] = [c for c in st.get("hang_cho_da_duyet", []) if c != target_code]
         st["cap_nhat_lan_cuoi"] = now_iso
@@ -681,7 +682,7 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
             f"Con lai:{remaining} bai | Ke tiep:{st['thu_tu_tiep_theo']}"
         )
         if remaining <= 5:
-            write_log(f"CANH_BAO_KHO_BAI: Chi con {remaining} bai trong hang cho — can chuan bi som chuoi bai tiep theo (NT-31..NT-45)!")
+            write_log(f"CANH_BAO_KHO_BAI: Chi con {remaining} bai trong hang cho — can chuan bi som chuoi bai tiep theo (NT-91..NT-120)!")
 
         print(f"\n=== TONG KET XUAT BAN {target_code} ===")
         print(f"Website: OK (commit {final_sha})")
@@ -715,7 +716,7 @@ def publish_article(code: str | None = None, skip_fb: bool = False, skip_zalo: b
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-30 va V8 JS")
+    ap.add_argument("--check", action="store_true", help="Kiem tra toan bo ban thao NT-08..NT-90 va V8 JS")
     ap.add_argument("--health-check", action="store_true", help="Kiem tra toan dien he thong (khong dang bai)")
     ap.add_argument("--notify-on-fail", action="store_true", help="Gui thong bao Windows neu phien FB/Zalo het han khi --health-check")
     ap.add_argument("--prepare-zalo", type=str, help="Dong goi bai + anh Zalo cho ma bai (vd: NT-07)")

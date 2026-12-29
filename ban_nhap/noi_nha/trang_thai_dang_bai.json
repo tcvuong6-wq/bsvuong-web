@@ -1,11 +1,12 @@
 {
-  "chuoi_bai": "truyen_thong_mid_60_bai",
+  "chuoi_bai": "truyen_thong_mid_90_bai",
   "trang_thai_duyet": {
     "NT-01_den_NT-15": "APPROVED & LOCKED",
     "NT-16_den_NT-30": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt ngày 2026-12-01)",
-    "NT-31_den_NT-60": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt toàn bộ nội dung & 30/30 ảnh 3D, bao gồm ảnh NT-47 bản chuẩn giải phẫu mầm răng hàm nhỏ 2 múi ngày 2026-12-12)"
+    "NT-31_den_NT-60": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt toàn bộ nội dung & 30/30 ảnh 3D, bao gồm ảnh NT-47 bản chuẩn giải phẫu mầm răng hàm nhỏ 2 múi ngày 2026-12-12)",
+    "NT-61_den_NT-90": "APPROVED & LOCKED (BS Trịnh Công Vương phê duyệt toàn bộ 30 bài viết & 30/30 ảnh 3D ngày 2026-12-29)"
   },
-  "tong_so_bai": 60,
+  "tong_so_bai": 90,
   "thu_tu_tiep_theo": "NT-36",
   "lich_co_dinh": "08:30 sáng hằng ngày (08:00–09:00)",
   "kenh_xuat_ban": [
@@ -460,7 +461,37 @@
     "NT-57",
     "NT-58",
     "NT-59",
-    "NT-60"
+    "NT-60",
+    "NT-61",
+    "NT-62",
+    "NT-63",
+    "NT-64",
+    "NT-65",
+    "NT-66",
+    "NT-67",
+    "NT-68",
+    "NT-69",
+    "NT-70",
+    "NT-71",
+    "NT-72",
+    "NT-73",
+    "NT-74",
+    "NT-75",
+    "NT-76",
+    "NT-77",
+    "NT-78",
+    "NT-79",
+    "NT-80",
+    "NT-81",
+    "NT-82",
+    "NT-83",
+    "NT-84",
+    "NT-85",
+    "NT-86",
+    "NT-87",
+    "NT-88",
+    "NT-89",
+    "NT-90"
   ],
-  "cap_nhat_lan_cuoi": "2026-12-29T08:37:04+07:00"
+  "cap_nhat_lan_cuoi": "2026-12-29T10:02:14+07:00"
 }
